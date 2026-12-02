@@ -220,7 +220,7 @@ function statusCli(){
 function telaLogin(){
   tirarNav();
   $('app').innerHTML = `<div class="trava"><div class="bx" style="width:100%;max-width:360px;text-align:left">
-    <div style="text-align:center;font-size:38px">📦</div>
+    <div style="text-align:center"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px"></div>
     <h2 style="text-align:center;margin:6px 0 2px">Meu Estoque</h2>
     <p class="sb" style="text-align:center;margin:0 0 16px">Entre com o usuário e a senha que você recebeu.</p>
     ${msgLogin ? `<div class="msg">${msgLogin}</div>` : ''}
@@ -273,7 +273,7 @@ function iniciarDados(){
   ['produtos','vendas','orcamentos'].forEach(n => {
     unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'dados', CID, n), s => { D[n] = s.docs.map(d => ({id: d.id, ...d.data()})); marca(n); if (pronto) agendar(); }, falhou));
   });
-  unsubs.push(FB.onSnapshot(dref('cfg', 'geral'), async s => {
+  unsubs.push(FB.onSnapshot(dref('cfg', 'geral'), {includeMetadataChanges: true}, async s => {
     if (s.exists()) { D.cfg = s.data(); marca('cfg'); if (pronto) agendar(); return; }
     if (s.metadata.fromCache || seedFeito) return;
     seedFeito = true;
@@ -292,12 +292,12 @@ function quandoLogado(user){
   if (!user) { D = {produtos:[], vendas:[], orcamentos:[], cfg:null}; rasc = null; aba = 'estoque'; return telaLogin(); }
   $('app').innerHTML = '<div class="carregando">Carregando…</div>';
   unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'apps', APP_ID), s => { APPDOC = s.exists() ? s.data() : null; if (pronto) agendar(); }, () => {}));
-  unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'acessos', user.uid), a => {
+  unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'acessos', user.uid), {includeMetadataChanges: true}, a => {
     if (!a.exists()) { if (a.metadata.fromCache) return; msgLogin = 'Seu acesso foi alterado. Entre de novo com o usuário e a senha novos.'; return sair(); }
     const novoCid = a.data().cliente;
     if (novoCid === CID) return;
     CID = novoCid;
-    unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'clientes', CID), c => {
+    unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'clientes', CID), {includeMetadataChanges: true}, c => {
       if (!c.exists()) { if (c.metadata.fromCache) return; msgLogin = 'Este acesso foi removido. Fale com a ' + MARCA + '.'; return sair(); }
       CLI = c.data(); conferir();
     }, e => { console.error(e); msgLogin = 'Não foi possível entrar. Fale com a ' + MARCA + '.'; sair(); }));
@@ -813,7 +813,7 @@ const firebaseConfig = {
   messagingSenderId: "1096738351960",
   appId: "1:1096738351960:web:62de124a3072bd19ef532d"
 };
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig, 'app-estoque');
 let db;
 try { db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})}); }
 catch(e) { db = initializeFirestore(app, {}); }
