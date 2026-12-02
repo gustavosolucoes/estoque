@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f4f0">
+<meta name="theme-color" content="#151514">
+<meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Painel GS">
+<meta name="apple-mobile-web-app-title" content="Painel GS">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="application-name" content="Meu Estoque">
-<meta name="apple-mobile-web-app-title" content="Meu Estoque">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Meu Estoque</title>
+<title>Painel · Gustavo Soluções</title>
 <style>
 :root{--bg:#f5f4f0;--card:#fff;--tx:#22211f;--tx2:#6b6a66;--bd:#e3e1da;--pri:#c2552b;--pri-bg:#fbede6;--ok:#1b7f60;--ok-bg:#e2f3ec;--warn:#8a5d00;--warn-bg:#fbf0d6;--err:#b3261e;--err-bg:#fdeceb;--blue:#1f5fa0;--blue-bg:#e8f0fa;--sh:0 1px 2px rgba(0,0,0,.05)}
 [data-theme=dark]{--bg:#151514;--card:#212120;--tx:#eeede9;--tx2:#a3a29d;--bd:#363531;--pri:#e2794c;--pri-bg:#3a2419;--ok:#52c79e;--ok-bg:#163229;--warn:#e2b04a;--warn-bg:#352a12;--err:#f08a82;--err-bg:#3b1a18;--blue:#86b6ea;--blue-bg:#18293b;--sh:none}
@@ -37,7 +37,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-a
 .sb{font-size:12.5px;color:var(--tx2);margin-top:2px}
 .ok{color:var(--ok)}.err{color:var(--err)}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;margin-left:4px;font-weight:600;vertical-align:1px}
-.t-err{background:var(--err-bg);color:var(--err)}.t-blue{background:var(--blue-bg);color:var(--blue)}.t-ok{background:var(--ok-bg);color:var(--ok)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-n{background:var(--bg);color:var(--tx2)}
+.t-err{background:var(--err-bg);color:var(--err)}.t-ok{background:var(--ok-bg);color:var(--ok)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-n{background:var(--bg);color:var(--tx2)}
 button{font:inherit;cursor:pointer}
 .btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px;font-weight:600}
 .btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -104,35 +104,63 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .rodape a{color:var(--pri)}
 </style>
 <style>
-.aviso{background:var(--blue-bg);color:var(--blue);font-size:13px;padding:8px 16px;text-align:center;line-height:1.4}
+#app{padding-bottom:40px}
+.so-instalar{display:none!important}body.pode-instalar .so-instalar{display:inline-block!important}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:16px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:.5px}
 .msg{background:var(--err-bg);color:var(--err);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:0 0 6px;line-height:1.4}
+.ok-box{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:12px;font-size:14px;line-height:1.6}
 .carregando{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--tx2)}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+@media(min-width:620px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.m-warn{background:var(--warn-bg);color:var(--warn)}.m-err{background:var(--err-bg);color:var(--err)}
+.appc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.appc:last-child{border-bottom:none}
+.appic{width:42px;height:42px;border-radius:11px;background:var(--pri-bg);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.cli{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bd);cursor:pointer}
+.cli:last-child{border-bottom:none}
+.cli:active{background:var(--bg)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.barra{height:4px;background:var(--bg);border-radius:4px;margin-top:6px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--warn);border-radius:4px}
+.acao{display:flex;gap:12px;align-items:flex-start;padding:14px;border-bottom:1px solid var(--bd)}
+.acao:last-child{border-bottom:none}
+.acao .ico{font-size:20px;width:28px;text-align:center;flex-shrink:0;margin-top:1px}
+.acao .tx{flex:1;min-width:0}
+.acao .tt2{font-weight:600}
+.acao .ex{font-size:12.5px;color:var(--tx2);line-height:1.45;margin-top:3px}
+.acao .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acao .bt .btn{padding:7px 12px;font-size:13px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd)}
+.info>div{background:var(--card);padding:10px 14px}
+.info .l{font-size:11.5px;color:var(--tx2)}.info .v{font-weight:600;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:4px 10px;border-radius:20px;font-weight:600}
+.avprev{border-radius:10px;padding:9px 12px;font-size:13px;margin-top:8px;line-height:1.4}
+.sugs2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugs2 button{border:1px solid var(--bd);background:var(--bg);color:var(--tx2);border-radius:20px;padding:5px 10px;font-size:12px}
+textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;outline:none;resize:vertical;min-height:70px}
+textarea:focus{border-color:var(--pri)}
 </style>
-<style>.so-instalar{display:none!important}body.pode-instalar .so-instalar{display:block!important}body.pode-instalar .so-instalar.flex{display:flex!important}</style>
 <style>
-body.largo #app{max-width:none;padding-bottom:30px}
-body.largo nav{display:none}
-body.largo .tour{bottom:20px}
-body.largo .wrap{padding:18px 22px}
-.topd{display:flex;align-items:center;gap:16px;padding:10px 22px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
-.topd img{width:34px;height:34px;border-radius:9px}
-.topd .tabs{display:flex;gap:4px;flex:1;justify-content:center}
-.topd .tabs button{border:none;background:none;color:var(--tx2);font-weight:600;padding:8px 14px;border-radius:9px;font-size:14px}
-.topd .tabs button:hover{background:var(--bg)}
-.topd .tabs button.on{background:var(--pri-bg);color:var(--pri)}
-.grid4e{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
-.tab{width:100%;border-collapse:collapse}
-.tab th{font-size:11.5px;color:var(--tx2);text-align:left;font-weight:600;padding:11px 16px;border-bottom:1px solid var(--bd);text-transform:uppercase;letter-spacing:.03em}
-.tab td{padding:11px 16px;border-bottom:1px solid var(--bd);vertical-align:middle}
-.tab tr:last-child td{border-bottom:none}
-.tab tr:hover td{background:var(--bg)}
-.estreito{max-width:780px;margin:0 auto}
-#cartaoPausa{position:fixed;left:12px;right:12px;bottom:76px;z-index:15;background:var(--card);border:1px solid var(--err);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:520px;margin:0 auto}
-body.largo #cartaoPausa{bottom:20px;left:auto;right:20px;width:420px}
-body.pausado #app{padding-bottom:230px}
-body.pausado [onclick^="venderModal"],body.pausado [onclick^="entradaModal"],body.pausado [onclick^="virouVenda"],body.pausado [onclick^="produtoModal"],body.pausado [onclick^="salvarOrc"],body.pausado [onclick^="salvarLoja"],body.pausado [onclick^="salvarEntrada"],body.pausado [onclick^="editOrc"],body.pausado [onclick^="delOrc"],body.pausado [onclick^="cancelarVenda"],body.pausado [onclick^="apagarProd"],body.pausado [onclick^="apagarOrc"],body.pausado [onclick^="abrirOrc"],body.pausado [onclick^="limparOrc"]{opacity:.4}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11.5px;color:var(--tx2);text-align:left;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--bd);text-transform:uppercase;letter-spacing:.03em}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--bd);font-size:14px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.lnk{cursor:pointer}.tbl tr.lnk:hover td{background:var(--bg)}
+.tabs{display:flex;gap:4px}
+.tabs button{border:none;background:none;color:var(--tx2);font-weight:600;padding:8px 14px;border-radius:9px;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--pri-bg);color:var(--pri)}
+body.largo #app{max-width:none}
+body.largo .hdr{background:var(--card);border-bottom:1px solid var(--bd);padding:10px 28px;position:sticky;top:0;z-index:5}
+body.largo .wrap{padding:20px 28px}
+.g2{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+.g2b{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.g2i{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+.info.info5{grid-template-columns:repeat(5,1fr)}
+body.largo .sheet{max-width:560px}
 </style>
 <style>.senha{position:relative}.senha input{padding-right:46px}.senha .olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--tx2);width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px}.senha .olho svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
+<style>.olho{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;cursor:pointer}.olho svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
 </head>
 <body>
 <script>
@@ -150,342 +178,27 @@ function verSenha(id, b){ const i = document.getElementById(id); const ver = i.t
 </script>
 <div id="app"><div class="carregando">Carregando…</div></div>
 <div id="modal"></div>
-<div id="tourBox"></div>
 <script>
-/* =========================================================
-   APP DE ESTOQUE · Gustavo Soluções
-   O teste, a liberação e o bloqueio são controlados
-   pelo PAINEL Gustavo Soluções (não precisa mexer aqui).
-   ========================================================= */
-const APP_ID = 'estoque';
-const APP_NOME = 'Estoque (material de construção)';
+const ADMIN = 'admin@gustavosolucoes.com';
 const DOMINIO = 'gustavosolucoes.com';
-const MARCA = 'Gustavo Soluções';
-const WHATS = '5533998064695';
-const WHATS_TXT = '(33) 99806-4695';
-const VERSAO = '7';
-const APP_DESC = 'App de estoque, vendas e orçamento no celular e no computador.';
-
 const DIA = 86400000;
-let D = {produtos:[], vendas:[], orcamentos:[], cfg:null};
-let APPDOC = null, USER = null, CID = null, CLI = null, pronto = false, dadosOn = false, unsubs = [], carregados = {}, seedFeito = false, msgLogin = '';
-let VALOR_IND = 10, subAj = '', TEL_IMG = '', ANT = [], antCarregadas = false, TROCA_EM = 0;
-const CORTE = Date.now() - 365 * 86400000;
-let aba = 'estoque', subOrc = 'novo', filtroV = 'mes', buscaE = '', buscaP = '', rasc = null, tourPasso = -1, ultimaImg = null;
+let PRIV = {}, ATIV = [], USO = null, ativCid = null, unsubAtiv = null, migrado = false, TROCAS = {}, VALOR_IND = 10, APPS = [], CLIS = [], filtro = 'todos', busca = '', unsubs = [], msgLogin = '', aberto = null, telaAtual = 'inicio', filtroInd = 'todas', achado = null;
+const COLECOES = {estoque: ['produtos', 'vendas', 'orcamentos']};
+const VERSAO = '7';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const normUser = s => norm(s).trim().replace(/[^a-z0-9._-]/g, '');
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const dataBR = t => t ? new Date(t).toLocaleDateString('pt-BR') : '—';
 const fmt = n => (Math.round((n || 0) * 100) / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
-const numBR = n => (Math.round((n || 0) * 100) / 100).toFixed(2).replace('.', ',');
-function num(s){ s = String(s ?? '').replace(/R\$|\s/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isNaN(n) ? 0 : n; }
-function inteiro(s){ const n = Math.round(num(s)); return n < 0 ? 0 : n; }
-const totItens = it => it.reduce((a, i) => a + i.qtd * i.preco, 0);
-const lucItens = it => it.reduce((a, i) => a + i.qtd * (i.preco - i.custo), 0);
-const prod = id => D.produtos.find(p => p.id === id);
-const mesmoDia = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
-function dataTxt(t){ const d = new Date(t), h = d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); if (mesmoDia(t, Date.now())) return 'Hoje, ' + h; if (mesmoDia(t, Date.now() - DIA)) return 'Ontem, ' + h; return d.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + ', ' + h; }
-const hojeTxt = () => new Date().toLocaleDateString('pt-BR');
-const tema = () => { try { return localStorage.getItem('gs_tema') || 'claro'; } catch(e) { return 'claro'; } };
-function aplicarTema(){ const t = tema(); document.documentElement.dataset.theme = t === 'escuro' ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = t === 'escuro' ? '#151514' : '#f5f4f0'; document.documentElement.style.colorScheme = t === 'escuro' ? 'dark' : 'light'; }
-aplicarTema();
+const soNum = s => String(s || '').replace(/\D/g, '');
+const iniciais = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+function corBarra(){ const esc = document.documentElement.dataset.theme === 'dark'; document.querySelector('meta[name=theme-color]').content = esc ? '#151514' : '#f5f4f0'; document.documentElement.style.colorScheme = esc ? 'dark' : 'light'; }
+try { document.documentElement.dataset.theme = localStorage.getItem('gs_tema_painel') === 'claro' ? 'light' : 'dark'; } catch(e) { document.documentElement.dataset.theme = 'dark'; }
+corBarra();
 
-/* ---------- Firebase: gravar ---------- */
-function erroSalvar(e){ console.error(e); toast('Não consegui salvar. Confira a internet.'); }
-const dref = (n, id) => FB.doc(FB.db, 'dados', CID, n, id);
-function put(n, o){ if (pausadoAgora()) return; const {id, ...r} = o; FB.setDoc(dref(n, id), JSON.parse(JSON.stringify(r))).catch(erroSalvar); }
-function del(n, id){ if (pausadoAgora()) return; FB.deleteDoc(dref(n, id)).catch(erroSalvar); }
-function putCfg(){ if (pausadoAgora()) return; FB.setDoc(dref('cfg', 'geral'), D.cfg).catch(erroSalvar); }
-async function emLote(ops){
-  if (pausadoAgora()) { toast('App pausado: só dá para ver.'); return; }
-  for (let i = 0; i < ops.length; i += 400) {
-    const b = FB.writeBatch(FB.db);
-    ops.slice(i, i + 400).forEach(([tipo, n, id, dados]) => tipo === 'set' ? b.set(dref(n, id), JSON.parse(JSON.stringify(dados))) : b.delete(dref(n, id)));
-    await b.commit();
-  }
-}
-
-/* ---------- dados de exemplo ---------- */
-function exemplo(){
-  const P = [
-    ['Cano PVC 50mm (barra 6m)','barra',33,45,24,5],['Cano PVC 32mm (barra 6m)','barra',20,28,18,5],['Cano PVC 25mm (barra 6m)','barra',14,20,30,5],
-    ['Joelho 90° 25mm','peça',1.5,2.5,80,20],['Joelho 90° 50mm','peça',2.6,4,40,10],['Luva 25mm','peça',0.9,1.8,60,15],['Tê 25mm','peça',1.6,3,35,10],
-    ['Torneira de jardim','peça',17,26,2,3],['Registro de gaveta 3/4','peça',28,42,6,2],['Cola PVC 75g','tubo',7,12,12,4],['Fita veda-rosca 18mm','rolo',2.5,5,25,5],
-    ["Caixa d'água 500L",'peça',260,349,0,1]
-  ];
-  const produtos = P.map(p => ({id: uid(), nome: p[0], un: p[1], custo: p[2], preco: p[3], qtd: p[4], min: p[5]}));
-  const it = (i, q) => { const p = produtos[i]; return {pid: p.id, nome: p.nome, un: p.un, qtd: q, preco: p.preco, custo: p.custo}; };
-  const hoje = new Date(); hoje.setSeconds(0, 0);
-  const v = (dias, h, m, itens, cli) => { const d = new Date(hoje); d.setDate(d.getDate() - dias); d.setHours(h, m); return {id: uid(), data: Math.min(d.getTime(), Date.now()), cliente: cli || '', itens}; };
-  const vendas = [v(0,9,20,[it(0,3)],'Seu João'), v(0,8,5,[it(3,10),it(5,4)]), v(1,16,40,[it(7,1)],'Dona Rosa'), v(2,9,15,[it(1,2),it(9,1)]), v(5,11,0,[it(8,1),it(10,3)],'Pedro'), v(12,15,30,[it(2,4),it(6,6)])];
-  const orcamentos = [{id: uid(), data: Date.now(), cliente: 'Dona Maria', itens: [it(3,4), it(0,2), it(7,1)], status: 'aguardando'}];
-  return {produtos, vendas, orcamentos};
-}
-
-/* ---------- status do cliente (vem do painel) ---------- */
-function statusCli(){
-  if (!CLI) return {ok:false};
-  if (CLI.status === 'ativo') return {ok:true, liberado:true};
-  if (CLI.status === 'bloqueado') return {ok:true, liberado:true, pausado:true};
-  const f = Math.ceil(((CLI.fimTeste || 0) - Date.now()) / DIA);
-  return {ok: f > 0, faltam: f};
-}
-
-/* ---------- telas de login e trava ---------- */
-function telaLogin(){
-  tirarNav();
-  $('app').innerHTML = `<div class="trava"><div class="bx" style="width:100%;max-width:360px;text-align:left">
-    <div style="text-align:center"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px"></div>
-    <h2 style="text-align:center;margin:6px 0 2px">Meu Estoque</h2>
-    <p class="sb" style="text-align:center;margin:0 0 16px">Entre com o usuário e a senha que você recebeu.</p>
-    ${msgLogin ? `<div class="msg">${msgLogin}</div>` : ''}
-    <label>Usuário</label><input id="lU" autocapitalize="none" autocorrect="off" autocomplete="username" placeholder="Seu usuário">
-    <label>Senha</label>${campoSenha('lS', 'autocomplete="current-password" placeholder="Sua senha"')}
-    <button class="btn p w" id="lB" style="margin-top:16px">Entrar</button>
-    <button class="btn w so-instalar" style="margin-top:10px" onclick="instalarApp()">📲 Instalar o app no aparelho</button>
-  </div></div>`;
-  const entrar = async () => {
-    const u = normUser($('lU').value), s = $('lS').value;
-    if (!u || !s) { msgLogin = 'Digite o usuário e a senha.'; return telaLogin(); }
-    $('lB').textContent = 'Entrando…'; $('lB').disabled = true;
-    try {
-      const m = await FB.getDoc(FB.doc(FB.db, 'usuarios', APP_ID + '_' + u));
-      if (!m.exists()) throw {code: 'nao-existe'};
-      await FB.signInWithEmailAndPassword(FB.auth, m.data().email, s);
-      msgLogin = '';
-    } catch(e) {
-      console.error(e);
-      msgLogin = (e && e.code === 'auth/network-request-failed') ? 'Sem internet. Confira a conexão e tente de novo.'
-        : (e && e.code === 'auth/too-many-requests') ? 'Muitas tentativas. Espere uns minutos e tente de novo.'
-        : 'Usuário ou senha errados.';
-      telaLogin(); $('lU').value = u;
-    }
-  };
-  $('lB').onclick = entrar;
-  $('lS').onkeydown = e => { if (e.key === 'Enter') entrar(); };
-}
-function telaTrava(){
-  tirarNav();
-  const msg = encodeURIComponent('Olá Gustavo! Meu teste do app de estoque terminou e quero continuar usando.');
-  $('app').innerHTML = `<div class="trava"><div class="bx">
-    <div style="font-size:40px">🔒</div>
-    <h2 style="margin:8px 0 6px">Período de teste encerrado</h2>
-    <p style="color:var(--tx2);line-height:1.5;margin:0 0 18px">Seus produtos e vendas continuam guardados. Para continuar usando, fale com a ${MARCA}. Assim que for liberado, o app volta a funcionar sozinho.</p>
-    <a class="btn g w" style="display:block;text-decoration:none" href="https://wa.me/${WHATS}?text=${msg}">Falar no WhatsApp</a>
-    <button class="btn w" style="margin-top:10px" onclick="sair()">Sair</button>
-  </div></div>`;
-}
-function tirarNav(){ document.querySelector('nav')?.remove(); $('tourBox').innerHTML = ''; }
-function sair(){ pararDados(); FB.signOut(FB.auth); }
-
-/* ---------- ligar no Firebase ---------- */
-function pararDados(){ unsubs.forEach(u => { try { u(); } catch(e) {} }); unsubs = []; ANT = []; antCarregadas = false; dadosOn = false; pronto = false; carregados = {}; }
-function iniciarDados(){
-  if (dadosOn) return; dadosOn = true; carregados = {};
-  const marca = n => { carregados[n] = true; if (['produtos','vendas','orcamentos','cfg'].every(k => carregados[k]) && D.cfg) { const primeiro = !pronto; pronto = true; agendar(); if (primeiro) logUso('uso'); if (primeiro && !D.cfg.tourVisto) setTimeout(iniciarTour, 400); } };
-  const falhou = e => { console.error(e); dadosOn = false; };
-  ['produtos','vendas','orcamentos'].forEach(n => {
-    // Vendas: carrega só os últimos 12 meses (gasta menos da nuvem). As mais antigas ficam guardadas e abrem no botão.
-    const ref = n === 'vendas' ? FB.query(FB.collection(FB.db, 'dados', CID, n), FB.where('data', '>=', CORTE)) : FB.collection(FB.db, 'dados', CID, n);
-    unsubs.push(FB.onSnapshot(ref, s => { D[n] = s.docs.map(d => ({id: d.id, ...d.data()})); if (n === 'vendas') D.vendas = D.vendas.concat(ANT); marca(n); if (pronto) agendar(); }, falhou));
-  });
-  unsubs.push(FB.onSnapshot(FB.doc(FB.db, 'trocas', CID), s => { const e = s.exists() ? s.data().em : null; TROCA_EM = e && e.toMillis ? e.toMillis() : (typeof e === 'number' ? e : 0); if (pronto) agendar(); }, () => {}));
-  unsubs.push(FB.onSnapshot(dref('cfg', 'geral'), {includeMetadataChanges: true}, async s => {
-    if (s.exists()) { D.cfg = s.data(); if ('tel' in D.cfg && !s.metadata.fromCache) { delete D.cfg.tel; putCfg(); } marca('cfg'); if (pronto) agendar(); return; }
-    if (s.metadata.fromCache || seedFeito) return;
-    seedFeito = true;
-    const ex = exemplo(), ops = [];
-    ex.produtos.forEach(p => ops.push(['set','produtos',p.id,{...p, id: undefined}]));
-    ex.vendas.forEach(v => ops.push(['set','vendas',v.id,{...v, id: undefined}]));
-    ex.orcamentos.forEach(o => ops.push(['set','orcamentos',o.id,{...o, id: undefined}]));
-    ops.push(['set','cfg','geral',{loja: CLI && CLI.nome ? CLI.nome : 'Minha Loja de Materiais', validade: 7, tourVisto: false}]);
-    try { await emLote(ops); } catch(e) { erroSalvar(e); }
-  }, falhou));
-}
-let unsubCli = [];
-function quandoLogado(user){
-  unsubCli.forEach(u => u()); unsubCli = []; pararDados(); CLI = null; CID = null; seedFeito = false;
-  USER = user;
-  if (!user) { D = {produtos:[], vendas:[], orcamentos:[], cfg:null}; rasc = null; aba = 'estoque'; return telaLogin(); }
-  $('app').innerHTML = '<div class="carregando">Carregando…</div>';
-  unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'config', 'indicacao'), s => { const v = s.exists() ? Number(s.data().valor) : NaN; VALOR_IND = v > 0 ? v : 10; if (pronto) agendar(); }, () => {}));
-  unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'apps', APP_ID), s => { APPDOC = s.exists() ? s.data() : null; if (pronto) agendar(); }, () => {}));
-  unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'acessos', user.uid), {includeMetadataChanges: true}, a => {
-    if (!a.exists()) { if (a.metadata.fromCache) return; msgLogin = 'Seu acesso foi alterado. Entre de novo com o usuário e a senha novos.'; return sair(); }
-    const novoCid = a.data().cliente;
-    if (novoCid === CID) return;
-    CID = novoCid;
-    unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'clientes', CID), {includeMetadataChanges: true}, c => {
-      if (!c.exists()) { if (c.metadata.fromCache) return; msgLogin = 'Este acesso foi removido. Fale com a ' + MARCA + '.'; return sair(); }
-      CLI = c.data(); conferir();
-    }, e => { console.error(e); msgLogin = 'Não foi possível entrar. Fale com a ' + MARCA + '.'; sair(); }));
-  }, e => { console.error(e); msgLogin = 'Não foi possível entrar. Fale com a ' + MARCA + '.'; sair(); }));
-}
-function conferir(){
-  const st = statusCli();
-  if (!st.ok) { pararDados(); return telaTrava(); }
-  if (!dadosOn) iniciarDados();
-  if (pronto) agendar();
-}
-setInterval(() => { if (CLI) conferir(); }, 60000);
-// Atualização automática: quando sai versão nova no GitHub, recarrega sozinho (sem atrapalhar quem está digitando).
-async function versaoNova(){ try { const r = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'}); const t = await r.text(); const m = t.match(/const VERSAO = '([^']+)'/); return m && m[1] !== VERSAO; } catch(e) { return false; } }
-let ultimaChecagem = Date.now();
-async function checarVersao(){ if (Date.now() - ultimaChecagem < 30 * 60000) return; ultimaChecagem = Date.now(); if (await versaoNova() && !$('modal').innerHTML && !rasc?.itens?.length && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) location.reload(); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checarVersao(); });
-setInterval(checarVersao, 5 * 60000);
-
-/* ---------- render ---------- */
-let tAg;
-function agendar(){
-  clearTimeout(tAg);
-  tAg = setTimeout(() => {
-    const a = document.activeElement;
-    if (a && a.closest && a.closest('#app') && /INPUT|SELECT/.test(a.tagName)) { a.addEventListener('blur', agendar, {once: true}); return; }
-    render();
-  }, 30);
-}
-const IC = {
-  estoque:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg>',
-  vendas:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>',
-  orcamento:'<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4"/></svg>',
-  produtos:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
-  ajustes:'<svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
-};
-const ABAS = [['estoque','Estoque'],['vendas','Vendas'],['orcamento','Orçamento'],['produtos','Produtos'],['ajustes','Ajustes']];
-const TITULO = {estoque:'Estoque', vendas:'Vendas', orcamento:'Orçamento', produtos:'Produtos', ajustes:'Ajustes'};
-function render(){
-  aplicarTema();
-  if (!USER) return telaLogin();
-  const st = statusCli();
-  if (!st.ok) return telaTrava();
-  if (!pronto) return;
-  let ban = '';
-  if (!st.liberado) ban = `<div class="banner">⏳ Teste grátis: ${st.faltam === 1 ? 'último dia' : 'faltam ' + st.faltam + ' dias'}</div>`;
-  if (st.pausado) ban = `<div class="banner" style="background:var(--err-bg);color:var(--err)">⏸️ Só visualização até o pagamento</div>`;
-  ban += faixaAviso(APPDOC) + faixaAviso(CLI) + faixaSenha();
-  document.body.classList.toggle('pausado', !!st.pausado);
-  const corpo = {estoque: telaEstoque, vendas: telaVendas, orcamento: telaOrc, produtos: telaProdutos, ajustes: telaAjustes}[aba]();
-  const L = largo(); document.body.classList.toggle('largo', L);
-  if (L) $('app').innerHTML = ban + `<header class="topd"><img src="icon-192.png" alt=""><div style="min-width:150px"><div class="nm">${esc(D.cfg.loja)}</div><div class="loja">${TITULO[aba]}</div></div>
-    <div class="tabs">${ABAS.map(([k, n]) => `<button class="${aba === k ? 'on' : ''}" onclick="irAba('${k}')">${n}</button>`).join('')}</div><div style="min-width:150px;text-align:right"><button class="ic" onclick="ajuda()" aria-label="Ajuda">?</button></div></header>
-    <div class="wrap ${aba === 'orcamento' || aba === 'ajustes' ? 'estreito' : ''}">${corpo}</div>`;
-  else $('app').innerHTML = ban + `<header class="top"><div><div class="tt">${TITULO[aba]}</div><div class="loja">${esc(D.cfg.loja)}</div></div><button class="ic" onclick="ajuda()" aria-label="Ajuda">?</button></header><div class="wrap">${corpo}</div>`;
-  let nav = document.querySelector('nav');
-  if (!nav) { nav = document.createElement('nav'); document.body.appendChild(nav); }
-  nav.innerHTML = '<div class="in">' + ABAS.map(([k, n]) => `<button class="${aba === k ? 'on' : ''}" onclick="irAba('${k}')">${IC[k]}${n}</button>`).join('') + '</div>';
-  let cp = $('cartaoPausa');
-  if (st.pausado) { if (!cp) { cp = document.createElement('div'); cp.id = 'cartaoPausa'; document.body.appendChild(cp); } cp.innerHTML = cartaoPausa(); } else if (cp) cp.remove();
-  if (aba === 'orcamento' && subOrc === 'novo') ligarAuto('orcBusca', 'orcSug', p => addOrc(p), {novo: nome => produtoModal(null, nome, p => addOrc(p))});
-}
-const AV_TIPO = {info: ['📢', 'var(--blue-bg)', 'var(--blue)'], atualizacao: ['✨', 'var(--ok-bg)', 'var(--ok)'], cobranca: ['💰', 'var(--warn-bg)', 'var(--warn)']};
-const hashTxt = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) | 0; return 'gs_av_' + h; };
-function avisoFechado(t){ try { return localStorage.getItem(hashTxt(t)) === '1'; } catch(e) { return false; } }
-function fecharAviso(t){ try { localStorage.setItem(hashTxt(t), '1'); } catch(e) {} render(); }
-function faixaAviso(o){
-  if (!o || !o.aviso) return '';
-  const txt = o.aviso, tipo = o.avisoTipo;
-  if (tipo === 'atualizacao' && o.avisoQuando && Date.now() > o.avisoQuando + 12 * 3600000) return '';
-  if (avisoFechado(txt)) return '';
-  const [ic, bg, cor] = AV_TIPO[tipo] || AV_TIPO.info;
-  const ver = tipo === 'atualizacao' && o.avisoMuda && o.avisoMuda.length ? ` <u style="cursor:pointer" onclick="verMudancas(${esc(JSON.stringify({q: o.avisoQuando || 0, m: o.avisoMuda}))})">Ver o que muda</u>` : '';
-  return `<div style="background:${bg};color:${cor};font-size:13px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:8px;line-height:1.4"><span style="flex:1">${ic} ${esc(txt)}${ver}</span><button class="mini" style="color:${cor};padding:2px 6px;font-size:16px" onclick="fecharAviso(${esc(JSON.stringify(txt))})" aria-label="Fechar aviso">×</button></div>`;
-}
-function verMudancas(o){
-  const q = o.q ? new Date(o.q) : null;
-  abrir(cab('✨ Atualização do app') + `<p class="sb" style="margin:4px 0 10px;line-height:1.45">${q ? `Dia <b style="color:var(--tx)">${q.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'})} às ${q.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</b>. ` : ''}Não precisa fazer nada: o app atualiza sozinho e seus dados continuam iguais.</p>
-    <div class="card pad" style="margin:0"><div class="nm" style="margin-bottom:4px">O que muda</div>${o.m.map(x => `<div style="padding:5px 0;font-size:14px">✅ ${esc(x)}</div>`).join('')}</div>
-    <button class="btn p w" style="margin-top:12px" onclick="fechar()">Entendi</button>`);
-}
-function faixaSenha(){
-  const t = Math.max(TROCA_EM || 0, (CLI && CLI.senhaTrocadaEm) || 0); if (!t || !CID) return '';
-  let visto = null; try { visto = localStorage.getItem('gs_senha_' + CID); } catch(e) {}
-  if (visto === null) { if (Date.now() - t > 86400000) { try { localStorage.setItem('gs_senha_' + CID, String(t)); } catch(e) {} return ''; } visto = 0; }
-  if (Number(visto) >= t) return '';
-  const d = new Date(t);
-  return `<div style="background:var(--blue-bg);color:var(--blue);font-size:13px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:8px;line-height:1.4"><span style="flex:1">🔒 Sua senha foi trocada em ${d.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'})} às ${d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}. Se não foi você, fale com o suporte.</span><button class="mini" style="color:var(--blue);padding:2px 8px" onclick="senhaVista(${t})">Ok</button></div>`;
-}
-function senhaVista(t){ try { localStorage.setItem('gs_senha_' + CID, String(t)); } catch(e) {} render(); }
-function cartaoPausa(){
-  const v = CLI && CLI.valor ? fmt(CLI.valor) : '';
-  const msg = encodeURIComponent(`Olá Gustavo! Segue o comprovante da mensalidade do app${v ? ' (' + v + ')' : ''} - ${D.cfg ? D.cfg.loja : ''}.`);
-  return `<div class="row" style="gap:8px;align-items:flex-start"><span style="font-size:20px">⏸️</span><div style="flex:1"><b style="font-size:14.5px">Mensalidade vencida${v ? ' · ' + v : ''}</b>
-    <div class="sb" style="line-height:1.45;font-size:13px;margin-top:3px">Seus dados estão guardados. Para voltar a usar, faça o pagamento e mande o comprovante no WhatsApp. O acesso volta assim que for confirmado.</div>
-    <a class="btn g s" style="display:inline-block;margin-top:8px;text-decoration:none" href="https://wa.me/${WHATS}?text=${msg}" target="_blank" rel="noopener">📤 Mandar comprovante</a></div></div>`;
-}
-// App pausado: pode ver tudo, mas não muda nada.
-const BLOQ_PAUSA = /^\s*(venderModal|entradaModal|virouVenda|produtoModal|salvarOrc|salvarLoja|salvarEntrada|editOrc|delOrc|confVenda|cancelarVenda|apagarProd|apagarOrc|abrirOrc|limparOrc|\$\('fRest'\))/;
-document.addEventListener('click', e => {
-  if (!document.body.classList.contains('pausado')) return;
-  const el = e.target.closest && e.target.closest('[onclick]'); if (!el) return;
-  if (BLOQ_PAUSA.test(el.getAttribute('onclick') || '')) { e.stopPropagation(); e.preventDefault(); toast('App pausado: só dá para ver. Mande o comprovante para voltar.'); }
-}, true);
-const pausadoAgora = () => document.body.classList.contains('pausado');
-async function atualizarAppAntigo(){
-  try { const r = await navigator.serviceWorker?.getRegistrations(); if (r) await Promise.all(r.map(x => x.update())); const k = await caches?.keys(); if (k) await Promise.all(k.map(x => caches.delete(x))); } catch(e) {}
-  location.reload();
-}
-function irAba(k){ aba = k; subAj = ''; render(); window.scrollTo(0, 0); }
-const largo = () => window.matchMedia('(min-width: 900px)').matches;
-try { window.matchMedia('(min-width: 900px)').addEventListener('change', () => { if (pronto) render(); }); } catch(e) {}
-
-/* ---------- ESTOQUE ---------- */
-function telaEstoque(){
-  const agora = Date.now(), m = new Date().getMonth(), y = new Date().getFullYear();
-  const hoje = D.vendas.filter(v => mesmoDia(v.data, agora)).reduce((a, v) => a + totItens(v.itens), 0);
-  const lucMes = D.vendas.filter(v => { const d = new Date(v.data); return d.getMonth() === m && d.getFullYear() === y; }).reduce((a, v) => a + lucItens(v.itens), 0);
-  const nProd = D.produtos.filter(p => p.qtd > 0).length, nBaixo = D.produtos.filter(p => p.qtd <= p.min).length;
-  const mets = largo()
-    ? `<div class="grid4e"><div class="met m-blue"><div class="l">Vendido hoje</div><div class="v">${fmt(hoje)}</div></div><div class="met m-ok"><div class="l">Lucro do mês</div><div class="v">${fmt(lucMes)}</div></div><div class="met m-n"><div class="l">Produtos com estoque</div><div class="v">${nProd}</div></div><div class="met" style="background:var(--err-bg);color:var(--err)"><div class="l">Estoque baixo ou zerado</div><div class="v">${nBaixo}</div></div></div>`
-    : `<div class="grid2"><div class="met m-blue"><div class="l">Vendido hoje</div><div class="v">${fmt(hoje)}</div></div><div class="met m-ok"><div class="l">Lucro do mês</div><div class="v">${fmt(lucMes)}</div></div></div>`;
-  return mets + `
-  <div class="row" style="margin-bottom:12px"><input placeholder="🔍 Buscar produto" value="${esc(buscaE)}" oninput="buscaE=this.value;$('listaE').innerHTML=listaEstoque()"><button class="btn p" style="white-space:nowrap" onclick="entradaModal()">+ Entrada</button></div>
-  <div class="card" id="listaE">${listaEstoque()}</div>`;
-}
-function listaEstoque(){
-  const l = D.produtos.filter(p => norm(p.nome).includes(norm(buscaE))).sort((a, b) => (b.qtd > 0) - (a.qtd > 0) || a.nome.localeCompare(b.nome));
-  if (!D.produtos.length) return `<div class="vazio">Nenhum produto ainda.<br>Toque em <b>+ Entrada</b> para colocar o primeiro.</div>`;
-  if (!l.length) return `<div class="vazio">Nada encontrado com "${esc(buscaE)}".</div>`;
-  if (largo()) return `<table class="tab"><thead><tr><th>Produto</th><th>Estoque</th><th>Preço</th><th>Lucro</th><th></th></tr></thead><tbody>` + l.map(p => {
-    const baixo = p.qtd > 0 && p.qtd <= p.min, zero = p.qtd <= 0;
-    return `<tr><td><span class="nm" style="${zero ? 'color:var(--tx2)' : ''}">${esc(p.nome)}</span>${zero ? '<span class="tag t-n">Sem estoque</span>' : baixo ? '<span class="tag t-err">Estoque baixo</span>' : ''}</td>
-      <td class="${baixo ? 'err' : ''}" style="${zero ? 'color:var(--tx2)' : ''}">${p.qtd} ${esc(p.un)}</td><td>${fmt(p.preco)}</td><td class="ok">${fmt(p.preco - p.custo)}</td>
-      <td style="text-align:right;white-space:nowrap"><button class="btn s" onclick="entradaModal('${p.id}')">+ Entrada</button> <button class="btn g s" onclick="venderModal('${p.id}')">Vender</button></td></tr>`;
-  }).join('') + '</tbody></table>';
-  return l.map(p => {
-    let tag = '';
-    if (p.qtd <= 0) tag = '<span class="tag t-n">Sem estoque</span>';
-    else if (p.qtd <= p.min) tag = '<span class="tag t-err">Estoque baixo</span>';
-    return `<div class="item"><div class="info"><div class="nm">${esc(p.nome)}</div>
-      <div class="sb"><span class="${p.qtd > 0 && p.qtd <= p.min ? 'err' : ''}">${p.qtd} ${esc(p.un)}</span> · ${fmt(p.preco)} · <span class="ok">lucro ${fmt(p.preco - p.custo)}</span>${tag}</div></div>
-      <button class="mini" onclick="entradaModal('${p.id}')" aria-label="Entrada">+</button>
-      <button class="btn g s" onclick="venderModal('${p.id}')">Vender</button></div>`;
-  }).join('');
-}
-
-/* ---------- autocomplete ---------- */
-function ligarAuto(inpId, boxId, onPick, opts = {}){
-  const inp = $(inpId), box = $(boxId); if (!inp) return;
-  inp.addEventListener('input', () => {
-    opts.onType && opts.onType();
-    const t = norm(inp.value.trim());
-    if (!t) { box.innerHTML = ''; return; }
-    let r = D.produtos.filter(p => norm(p.nome).includes(t));
-    r = r.slice(0, 6);
-    let h = r.map(p => `<div class="sug" data-id="${p.id}">${esc(p.nome)}<span>${p.qtd} ${esc(p.un)} · ${fmt(p.preco)}</span></div>`).join('');
-    if (opts.novo && !D.produtos.some(p => norm(p.nome) === t)) h += `<div class="sug novo" data-novo="1">+ Cadastrar "${esc(inp.value.trim())}"</div>`;
-    if (!h) h = `<div class="sug" style="color:var(--tx2);cursor:default">Nenhum produto com esse nome</div>`;
-    box.innerHTML = h;
-    box.querySelectorAll('.sug[data-id],.sug[data-novo]').forEach(el => el.onclick = () => {
-      box.innerHTML = '';
-      if (el.dataset.novo) opts.novo(inp.value.trim()); else onPick(prod(el.dataset.id));
-    });
-  });
-}
-
-/* ---------- modal / confirmação / toast ---------- */
 function abrir(html){ $('modal').innerHTML = `<div class="ov" onclick="if(event.target===this)fechar()"><div class="sheet">${html}</div></div>`; }
 function fechar(){ $('modal').innerHTML = ''; }
 const cab = t => `<div class="sh-h"><b>${t}</b><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>`;
@@ -493,521 +206,640 @@ function confirmar(titulo, texto, botao, cb, perigo = true){
   abrir(cab(titulo) + `<p style="line-height:1.5;color:var(--tx2);margin:6px 0 18px">${texto}</p><div class="row2"><button class="btn" onclick="fechar()">Voltar</button><button class="btn ${perigo ? 'dd' : 'g'}" id="okC">${botao}</button></div>`);
   $('okC').onclick = () => { fechar(); cb(); };
 }
-let tT; function toast(m){ let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = m; clearTimeout(tT); tT = setTimeout(() => t.remove(), 2400); }
+let tT; function toast(m){ let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.style.bottom = '24px'; t.textContent = m; clearTimeout(tT); tT = setTimeout(() => t.remove(), 2600); }
+function erro(e){ console.error(e); toast('Deu erro: ' + (e && e.code ? e.code : 'confira a internet')); }
 
-/* ---------- ENTRADA NO ESTOQUE ---------- */
-function entradaModal(pid){
-  const p = pid ? prod(pid) : null; let sel = p;
-  abrir(cab('Entrada no estoque') + `
-    <label>Produto</label><input id="eNome" placeholder="Digite o nome… ex.: joelho" value="${p ? esc(p.nome) : ''}" autocomplete="off"><div id="eSug" class="sugbox"></div>
-    <div class="row2"><div><label>Quantidade que chegou</label><input id="eQtd" inputmode="numeric" placeholder="0"></div><div><label>Unidade</label><input id="eUn" list="uns" value="${p ? esc(p.un) : 'peça'}"></div></div>
-    <div class="row2"><div><label>Paguei (cada)</label><input id="eCusto" inputmode="decimal" value="${p ? numBR(p.custo) : ''}" placeholder="0,00"></div><div><label>Vendo por (cada)</label><input id="ePreco" inputmode="decimal" value="${p ? numBR(p.preco) : ''}" placeholder="0,00"></div></div>
-    <div id="eInfo" class="sb" style="margin-top:8px">${p ? 'Hoje tem ' + p.qtd + ' ' + esc(p.un) + ' no estoque.' : ''}</div>
-    <button class="btn p w" style="margin-top:16px" onclick="salvarEntrada()">Salvar no estoque</button>${datalistUn()}`);
-  ligarAuto('eNome', 'eSug', x => { sel = x; $('eNome').value = x.nome; $('eUn').value = x.un; $('eCusto').value = numBR(x.custo); $('ePreco').value = numBR(x.preco); $('eInfo').textContent = 'Hoje tem ' + x.qtd + ' ' + x.un + ' no estoque.'; $('eQtd').focus(); },
-    {novo: nome => { sel = null; $('eNome').value = nome; $('eInfo').textContent = 'Produto novo: vai ser cadastrado ao salvar.'; $('eQtd').focus(); }, onType: () => { sel = null; $('eInfo').textContent = ''; }});
-  window.salvarEntrada = () => {
-    const nome = $('eNome').value.trim(), q = inteiro($('eQtd').value), custo = num($('eCusto').value), preco = num($('ePreco').value), un = $('eUn').value.trim() || 'peça';
-    if (!nome) return toast('Digite o nome do produto');
-    if (!sel) sel = D.produtos.find(x => norm(x.nome) === norm(nome)) || null;
-    if (!q && !sel) return toast('Coloque a quantidade');
-    if (!preco) return toast('Coloque o preço de venda');
-    if (sel) { sel.qtd += q; sel.custo = custo; sel.preco = preco; sel.un = un; put('produtos', sel); }
-    else { const n = {id: uid(), nome, un, custo, preco, qtd: q, min: 0}; D.produtos.push(n); put('produtos', n); }
-    fechar(); render(); toast(q ? `+${q} ${un} de ${nome}` : 'Produto atualizado');
+/* ---------- login ---------- */
+function telaLogin(){
+  $('app').innerHTML = `<div class="trava"><div class="bx" style="width:100%;max-width:360px;text-align:left">
+    <div class="logo" style="margin:0 auto;width:54px;height:54px;font-size:20px;border-radius:14px">GS</div>
+    <h2 style="text-align:center;margin:12px 0 2px">Painel Gustavo Soluções</h2>
+    <p class="sb" style="text-align:center;margin:0 0 16px">Área do dono</p>
+    ${msgLogin ? `<div class="msg">${msgLogin}</div>` : ''}
+    <label>E-mail</label><input id="lE" type="email" autocomplete="username" value="${ADMIN}">
+    <label>Senha</label>${campoSenha('lS', 'autocomplete="current-password"')}
+    <button class="btn p w" id="lB" style="margin-top:16px">Entrar</button>
+    <div style="text-align:center;margin-top:10px"><button class="btn so-instalar" onclick="instalarApp()">📲 Instalar o painel</button></div>
+  </div></div>`;
+  const entrar = async () => {
+    $('lB').textContent = 'Entrando…';
+    try { await FB.signInWithEmailAndPassword(FB.auth, $('lE').value.trim(), $('lS').value); msgLogin = ''; }
+    catch(e) { console.error(e); msgLogin = e.code === 'auth/network-request-failed' ? 'Sem internet.' : 'E-mail ou senha errados.'; telaLogin(); }
   };
-}
-const datalistUn = () => `<datalist id="uns">${['peça','barra','metro','rolo','tubo','saco','caixa','kg','litro','lata','par','unidade'].map(u => `<option value="${u}">`).join('')}</datalist>`;
-
-/* ---------- VENDER ---------- */
-function venderModal(pid){
-  let sel = pid ? prod(pid) : null;
-  abrir(cab('Vender') + `
-    <label>Produto</label><input id="vNome" placeholder="Digite o nome…" value="${sel ? esc(sel.nome) : ''}" autocomplete="off"><div id="vSug" class="sugbox"></div>
-    <div class="row2"><div><label>Quantidade</label><div class="step"><button onclick="vq(-1)">−</button><input id="vQtd" inputmode="numeric" value="1" oninput="vCalc()"><button onclick="vq(1)">+</button></div></div>
-    <div><label>Preço cada</label><input id="vPreco" inputmode="decimal" value="${sel ? numBR(sel.preco) : ''}" oninput="vCalc()"></div></div>
-    <label>Cliente (opcional)</label><input id="vCli" placeholder="Nome do cliente">
-    <div class="resumo"><div><div class="sb">Total</div><div class="v" id="vTot">R$ 0,00</div></div><div style="text-align:right"><div class="sb">Seu lucro</div><div class="v ok" id="vLuc">R$ 0,00</div></div></div>
-    <div class="sb" id="vInfo"></div>
-    <button class="btn g w" style="margin-top:14px" onclick="confVenda()">✓ Confirmar venda</button>`);
-  ligarAuto('vNome', 'vSug', x => { sel = x; $('vNome').value = x.nome; $('vPreco').value = numBR(x.preco); vCalc(); }, {onType: () => { sel = null; vCalc(); }});
-  window.vq = d => { $('vQtd').value = Math.max(1, inteiro($('vQtd').value) + d); vCalc(); };
-  window.vCalc = () => {
-    const q = inteiro($('vQtd').value), pr = num($('vPreco').value);
-    $('vTot').textContent = fmt(q * pr); $('vLuc').textContent = fmt(sel ? q * (pr - sel.custo) : 0);
-    $('vInfo').innerHTML = !sel ? 'Escolha o produto na lista.' : (q > sel.qtd ? `<span class="err">Só tem ${sel.qtd} ${esc(sel.un)} no estoque.</span>` : `Sai do estoque: ${sel.qtd} → ${sel.qtd - q} ${esc(sel.un)}`);
-  };
-  window.confVenda = () => {
-    const q = inteiro($('vQtd').value), pr = num($('vPreco').value);
-    if (!sel) return toast('Escolha o produto na lista');
-    if (q < 1) return toast('Coloque a quantidade');
-    if (q > sel.qtd) return toast(`Só tem ${sel.qtd} ${sel.un} no estoque`);
-    sel.qtd -= q; put('produtos', sel);
-    const v = {id: uid(), data: Date.now(), cliente: $('vCli').value.trim(), itens: [{pid: sel.id, nome: sel.nome, un: sel.un, qtd: q, preco: pr, custo: sel.custo}]};
-    D.vendas.unshift(v); put('vendas', v);
-    fechar(); render(); toast('Venda registrada ✓');
-  };
-  vCalc();
+  $('lB').onclick = entrar; $('lS').onkeydown = e => { if (e.key === 'Enter') entrar(); };
 }
 
-/* ---------- VENDAS ---------- */
-function filtrarVendas(){
-  const a = new Date(), m = a.getMonth(), y = a.getFullYear();
-  return D.vendas.filter(v => {
-    if (filtroV === 'hoje') return mesmoDia(v.data, Date.now());
-    if (filtroV === '7') return v.data >= Date.now() - 7 * DIA;
-    if (filtroV === 'mes') { const d = new Date(v.data); return d.getMonth() === m && d.getFullYear() === y; }
-    return true;
-  }).sort((x, y) => y.data - x.data);
+/* ---------- dados ---------- */
+function iniciar(){
+  unsubs.forEach(u => u()); unsubs = [];
+  unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'apps'), s => { APPS = s.docs.map(d => ({id: d.id, ...d.data()})); render(); }, erro));
+  unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'clientes'), s => { CLIS = s.docs.map(d => ({id: d.id, ...d.data()})); gerarCodigosFaltando(); migrar(); render(); }, erro));
+  unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'trocas'), s => { TROCAS = {}; s.docs.forEach(d => { const e = d.data().em; TROCAS[d.id] = e && e.toMillis ? e.toMillis() : (typeof e === 'number' ? e : 0); }); render(); }, e => console.error(e)));
+  unsubs.push(FB.onSnapshot(FB.doc(FB.db, 'config', 'indicacao'), s => { const v = s.exists() ? Number(s.data().valor) : NaN; VALOR_IND = v > 0 ? v : 10; render(); }, e => console.error(e)));
+  unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'privado'), s => { PRIV = {}; s.docs.forEach(d => PRIV[d.id] = d.data()); if (aberto) render(); }, e => console.error(e)));
 }
-function telaVendas(){
-  const l = filtrarVendas();
-  const tot = l.reduce((a, v) => a + totItens(v.itens), 0), luc = l.reduce((a, v) => a + lucItens(v.itens), 0);
-  const ch = [['hoje','Hoje'],['7','7 dias'],['mes','Este mês'],['tudo','Tudo']].map(([k, n]) => `<button class="chip ${filtroV === k ? 'on' : ''}" onclick="filtroV='${k}';render()">${n}</button>`).join('');
-  return `<div class="chips">${ch}</div>
-  <div class="grid2"><div class="met m-blue"><div class="l">Total vendido</div><div class="v">${fmt(tot)}</div></div><div class="met m-ok"><div class="l">Lucro</div><div class="v">${fmt(luc)}</div></div></div>
-  <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="sb">${l.length} ${l.length === 1 ? 'venda' : 'vendas'}</span><button class="btn p s" onclick="venderModal()">+ Nova venda</button></div>
-  <div class="card">${l.length ? l.map(v => {
-    const t = totItens(v.itens), lu = lucItens(v.itens);
-    const desc = v.itens.map(i => `${i.qtd}x ${esc(i.nome)}`).join(', ');
-    return `<div class="item" style="align-items:flex-start"><div class="info"><div class="nm" style="white-space:normal">${desc}</div>
-      <div class="sb">${dataTxt(v.data)}${v.cliente ? ' · ' + esc(v.cliente) : ''}</div>
-      <div class="row" style="margin-top:6px"><button class="mini" style="padding-left:0" onclick="imgVenda('${v.id}')">🧾 Recibo</button><button class="mini" onclick="cancelarVenda('${v.id}')">Cancelar</button></div></div>
-      <div style="text-align:right;white-space:nowrap"><div class="nm">${fmt(t)}</div><div class="sb ok">+${fmt(lu)}</div></div></div>`;
-  }).join('') : '<div class="vazio">Nenhuma venda neste período.</div>'}</div>
-  ${filtroV === 'tudo' && !antCarregadas ? `<p class="sb" style="text-align:center;line-height:1.45">O app mostra as vendas dos últimos 12 meses.<br><button class="mini" style="color:var(--pri)" onclick="verAntigas()">Ver vendas mais antigas</button></p>` : ''}`;
-}
-async function carregarAntigas(){
-  if (antCarregadas) return;
-  const s = await FB.getDocs(FB.query(FB.collection(FB.db, 'dados', CID, 'vendas'), FB.where('data', '<', CORTE)));
-  ANT = s.docs.map(d => ({id: d.id, ...d.data()})); antCarregadas = true;
-  const ids = new Set(D.vendas.map(v => v.id)); D.vendas = D.vendas.concat(ANT.filter(v => !ids.has(v.id)));
-}
-async function verAntigas(){ try { await carregarAntigas(); render(); toast(ANT.length ? ANT.length + (ANT.length === 1 ? ' venda antiga' : ' vendas antigas') : 'Não tem vendas mais antigas'); } catch(e) { console.error(e); toast('Não consegui carregar. Confira a internet.'); } }
-function logUso(tipo){
-  try {
-    const k = 'gs_uso_' + CID, ult = Number(localStorage.getItem(k) || 0);
-    if (tipo === 'uso' && Date.now() - ult < 3 * 3600000) return;
-    if (tipo === 'uso') localStorage.setItem(k, String(Date.now()));
-  } catch(e) {}
-  FB.setDoc(FB.doc(FB.db, 'atividades', uid()), {cliente: CID, tipo, aparelho: largo() ? 'computador' : 'celular', em: FB.serverTimestamp()}).catch(e => console.error(e));
-}
-function cancelarVenda(id){
-  const v = D.vendas.find(x => x.id === id);
-  confirmar('Cancelar esta venda?', 'A venda vai sair da lista e as peças <b>voltam para o estoque</b>. Isso não pode ser desfeito.', 'Sim, cancelar', () => {
-    v.itens.forEach(i => { const p = prod(i.pid); if (p) { p.qtd += i.qtd; put('produtos', p); } });
-    D.vendas = D.vendas.filter(x => x.id !== id); ANT = ANT.filter(x => x.id !== id); del('vendas', id); render(); toast('Venda cancelada');
+// Uma vez: tira do painel o que não deve ficar guardado (WhatsApp, senhas) e passa as anotações para a área privada.
+function migrar(){
+  if (migrado) return; migrado = true;
+  CLIS.forEach(c => {
+    const d = {};
+    if ('whats' in c) d.whats = FB.deleteField();
+    if ('notas' in c) d.notas = FB.deleteField();
+    if (!Object.keys(d).length) return;
+    (c.notas ? FB.setDoc(FB.doc(FB.db, 'privado', c.id), {notas: c.notas}, {merge: true}) : Promise.resolve()).then(() => FB.updateDoc(cliRef(c.id), d)).catch(e => console.error(e));
   });
+  FB.getDocs(FB.collection(FB.db, 'senhas')).then(s => s.docs.forEach(d => FB.deleteDoc(FB.doc(FB.db, 'senhas', d.id)).catch(() => {}))).catch(e => console.error(e));
 }
+const appDe = id => APPS.find(a => a.id === id) || {id, nome: id, url: ''};
+const nomeApp = id => appDe(id).nome;
+const cli = id => CLIS.find(c => c.id === id);
+const cliRef = id => FB.doc(FB.db, 'clientes', id);
+function situ(c){
+  if (c.status === 'ativo') return {txt: 'Oficial', cls: 'ok', k: 'ativo'};
+  if (c.status === 'bloqueado') return {txt: 'Pausado', cls: 'err', k: 'bloqueado'};
+  const f = Math.ceil((c.fimTeste - Date.now()) / DIA);
+  return f > 0 ? {txt: f === 1 ? 'Teste: último dia' : `Teste: ${f} dias`, cls: 'warn', k: 'teste', f} : {txt: 'Teste vencido', cls: 'err', k: 'vencido'};
+}
+const pill = s => `<span class="pill" style="background:var(--${s.cls}-bg);color:var(--${s.cls})">${s.txt}</span>`;
+const TIPOS = {info: ['📢', 'Informação', 'blue'], atualizacao: ['✨', 'Atualização', 'ok'], cobranca: ['💰', 'Cobrança', 'warn']};
+const prevAviso = (txt, tipo, o) => { const [ic, , cor] = TIPOS[tipo] || TIPOS.info; const n = o && o.avisoMuda ? o.avisoMuda.length : 0; return `<div class="avprev" style="background:var(--${cor}-bg);color:var(--${cor})">${ic} ${esc(txt)}${tipo === 'atualizacao' && n ? ` <u>Ver o que muda (${n})</u>` : ''}</div>`; };
 
-/* ---------- ORÇAMENTO ---------- */
-function telaOrc(){
-  const n = D.orcamentos.length;
-  const seg = [['novo', rasc && rasc.id && D.orcamentos.some(o => o.id === rasc.id) ? 'Editando' : 'Novo'], ['salvos', 'Salvos' + (n ? ` (${n})` : '')], ['lista', 'Lista de preços']]
-    .map(([k, t]) => `<button class="${subOrc === k ? 'on' : ''}" onclick="subOrc='${k}';render()">${t}</button>`).join('');
-  return `<div class="seg">${seg}</div>` + (subOrc === 'novo' ? orcNovo() : subOrc === 'salvos' ? orcSalvos() : orcLista());
+/* ---------- telas ---------- */
+const LARGO = () => window.matchMedia('(min-width: 900px)').matches;
+try { window.matchMedia('(min-width: 900px)').addEventListener('change', () => { if (FB.auth.currentUser) render(); }); } catch(e) {}
+function render(){
+  if (!FB.auth.currentUser) return;
+  if (aberto && !cli(aberto)) aberto = null;
+  document.body.classList.toggle('largo', LARGO());
+  const a = document.activeElement, foco = a && a.id && a.closest && a.closest('#app') ? [a.id, a.selectionStart] : null;
+  $('app').innerHTML = aberto ? telaCliente(cli(aberto)) : telaAtual === 'indicacoes' ? telaIndicacoes() : telaInicio();
+  if (foco && $(foco[0])) { const i = $(foco[0]); i.focus(); try { i.setSelectionRange(foco[1], foco[1]); } catch(e) {} }
+  ligarAtividades();
 }
-function orcNovo(){
-  if (!rasc) rasc = {id: null, cliente: '', itens: []};
-  const t = totItens(rasc.itens), l = lucItens(rasc.itens);
-  return `<label style="margin-top:0">Cliente</label><input placeholder="Nome do cliente" value="${esc(rasc.cliente)}" oninput="rasc.cliente=this.value">
-  <label>Adicionar peça</label><input id="orcBusca" placeholder="🔍 Digite o nome… ex.: cano" autocomplete="off"><div id="orcSug" class="sugbox"></div>
-  <div class="card" style="margin-top:12px">${rasc.itens.length ? rasc.itens.map((i, k) => `<div class="item"><div class="info"><div class="nm">${esc(i.nome)}</div><div class="sb">${fmt(i.preco)} cada · <b style="color:var(--tx)">${fmt(i.qtd * i.preco)}</b></div></div>
-    <div class="qs"><button onclick="qOrc(${k},-1)">−</button><b>${i.qtd}</b><button onclick="qOrc(${k},1)">+</button></div>
-    <button class="mini" onclick="editOrc(${k})" aria-label="Editar">✏️</button><button class="mini" onclick="delOrc(${k})" aria-label="Apagar">🗑️</button></div>`).join('')
-    : '<div class="vazio">Busque as peças acima para montar o orçamento.</div>'}</div>
-  <div class="grid2"><div class="met m-blue"><div class="l">Total</div><div class="v">${fmt(t)}</div></div><div class="met m-ok"><div class="l">Seu lucro (só você vê)</div><div class="v">${fmt(l)}</div></div></div>
-  <div class="row2"><button class="btn p" onclick="imgOrc()">📷 Gerar imagem</button><button class="btn g" onclick="virouVenda()">✓ Virou venda</button></div>
-  <div class="row2" style="margin-top:10px"><button class="btn" onclick="salvarOrc()">Salvar orçamento</button><button class="btn d" onclick="limparOrc()">Limpar</button></div>`;
+function topo(){
+  const em = telaAtual === 'indicacoes' && !aberto ? 'n' : 'i';
+  return `<div class="hdr"><div class="row" style="gap:10px;min-width:170px"><div class="logo">GS</div><div><div class="tt" style="font-size:18px">Painel</div><div class="loja">Gustavo Soluções</div></div></div>
+    ${LARGO() ? `<div class="tabs"><button class="${em === 'i' ? 'on' : ''}" onclick="irInicio()">Início</button><button class="${em === 'n' ? 'on' : ''}" onclick="irIndicacoes()">🎁 Indicações</button></div>` : ''}
+    <div class="row" style="min-width:170px;justify-content:flex-end"><button class="btn s so-instalar" onclick="instalarApp()">📲 Instalar</button><button class="ic" onclick="mudarTema()" aria-label="Tema">◐</button><button class="btn s" onclick="sair()">Sair</button></div></div>`;
 }
-function addOrc(p){
-  const ex = rasc.itens.find(i => i.pid === p.id);
-  if (ex) ex.qtd++; else rasc.itens.push({pid: p.id, nome: p.nome, un: p.un, qtd: 1, preco: p.preco, custo: p.custo});
-  render(); toast(p.nome + ' adicionado');
+function irInicio(){ telaAtual = 'inicio'; aberto = null; render(); window.scrollTo(0, 0); }
+const pillC = (t, c) => `<span class="pill" style="background:var(--${c}-bg);color:var(--${c})">${t}</span>`;
+function filtrados(){
+  return CLIS.filter(c => (filtro === 'todos' || c.app === filtro || situ(c).k === filtro || (filtro === 'atrasado' && pagInfo(c).atraso > 0)) && norm(c.nome + ' ' + c.usuario).includes(norm(busca)))
+    .sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
 }
-function qOrc(k, d){ rasc.itens[k].qtd = Math.max(1, rasc.itens[k].qtd + d); render(); }
-function delOrc(k){ confirmar('Tirar esta peça?', `<b>${esc(rasc.itens[k].nome)}</b> vai sair do orçamento.`, 'Tirar', () => { rasc.itens.splice(k, 1); render(); }); }
-function editOrc(k){
-  const i = rasc.itens[k];
-  abrir(cab('Editar peça') + `<div class="nm" style="margin-top:6px">${esc(i.nome)}</div>
-    <div class="row2"><div><label>Quantidade</label><input id="oQ" inputmode="numeric" value="${i.qtd}"></div><div><label>Preço cada</label><input id="oP" inputmode="decimal" value="${numBR(i.preco)}"></div></div>
-    <p class="sb">Mudar o preço aqui vale só para este orçamento.</p><button class="btn p w" id="oOk" style="margin-top:8px">Salvar</button>`);
-  $('oOk').onclick = () => { i.qtd = Math.max(1, inteiro($('oQ').value)); i.preco = num($('oP').value); fechar(); render(); };
+function chipsCli(){
+  return [['todos', 'Todos'], ['teste', 'Em teste'], ['ativo', 'Oficiais'], ['atrasado', 'Atrasados'], ['vencido', 'Teste vencido'], ['bloqueado', 'Pausados']].concat(APPS.length > 1 ? APPS.map(a => [a.id, a.nome]) : [])
+    .map(([k, n]) => `<button class="chip ${filtro === k ? 'on' : ''}" onclick="filtro='${esc(k)}';render()">${esc(n)}</button>`).join('');
 }
-function salvarOrc(silencio){
-  if (!rasc.itens.length) { toast('Adicione pelo menos uma peça'); return false; }
-  const o = {id: rasc.id || uid(), data: Date.now(), cliente: rasc.cliente.trim(), itens: JSON.parse(JSON.stringify(rasc.itens)), status: 'aguardando'};
-  const ix = D.orcamentos.findIndex(x => x.id === o.id);
-  if (ix >= 0) D.orcamentos[ix] = o; else D.orcamentos.unshift(o);
-  rasc.id = o.id; put('orcamentos', o); if (!silencio) { toast('Orçamento salvo'); render(); }
-  return o;
+const buscaHtml = estilo => `<input id="buscaCli" placeholder="🔍 Buscar cliente" value="${esc(busca)}" oninput="busca=this.value;render()" style="${estilo}">`;
+function cardApps(){
+  return `<div class="card">${APPS.length ? APPS.map(a => {
+    const n = CLIS.filter(c => c.app === a.id).length;
+    return `<div class="appc"><div class="appic">📦</div><div class="info2" style="flex:1;min-width:0"><div class="nm">${esc(a.nome)}</div>
+      <div class="sb" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n} ${n === 1 ? 'cliente' : 'clientes'} · ${esc(a.url || 'sem link')}</div>
+      ${a.aviso ? prevAviso(a.aviso, a.avisoTipo, a) : ''}
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${a.url ? `<a class="btn s" style="text-decoration:none" href="${esc(a.url)}" target="_blank">🔗 Abrir</a>` : ''}<button class="btn s" onclick="editarLink('${esc(a.id)}')">✏️ Link</button><button class="btn s" onclick="avisoApp('${esc(a.id)}')">📢 Aviso para todos</button></div></div></div>`;
+  }).join('') : '<div class="vazio">Nenhum app ainda. Abra o link de um app uma vez e ele aparece aqui sozinho.</div>'}</div>`;
 }
-function limparOrc(){ if (!rasc.itens.length && !rasc.cliente) return; confirmar('Limpar a tela?', 'O orçamento da tela vai ser apagado. Os orçamentos já salvos continuam guardados.', 'Limpar', () => { rasc = null; render(); }); }
-function virouVenda(orcId){
-  const o = orcId ? D.orcamentos.find(x => x.id === orcId) : null;
-  const itens = o ? o.itens : rasc.itens;
-  if (!itens.length) return toast('Adicione pelo menos uma peça');
-  const falta = itens.filter(i => { const p = prod(i.pid); return !p || p.qtd < i.qtd; });
-  if (falta.length) {
-    return abrir(cab('Falta peça no estoque') + `<p class="sb" style="font-size:14px;line-height:1.5">Não dá para vender, porque falta:</p>` +
-      falta.map(i => { const p = prod(i.pid); return `<div class="item" style="padding:8px 0"><div class="info"><div class="nm">${esc(i.nome)}</div><div class="sb err">Pediu ${i.qtd}, tem ${p ? p.qtd : 0}</div></div></div>`; }).join('') +
-      `<button class="btn w" style="margin-top:12px" onclick="fechar()">Entendi</button>`);
+function cardInd(){
+  const and = contaInd('teste') + contaInd('fechou'), fe = contaInd('fechou');
+  return `<div class="card pad row" style="justify-content:space-between;cursor:pointer" onclick="irIndicacoes()"><div><div class="nm">🎁 ${and} em andamento</div><div class="sb">${fe ? `${fe} fechou · dar ${fmt(VALOR_IND * fe)}` : 'Registrar código e ver andamento'}</div></div><button class="btn s">Abrir</button></div>`;
+}
+function cardUso(){
+  if (!USO) return `<div class="card pad"><div class="nm">☁️ Uso da nuvem</div><div class="sb">Calculando…</div></div>`;
+  const pct = USO.total / (1024 * 1024 * 1024) * 100, cor = pct >= 90 ? 'err' : pct >= 70 ? 'warn' : 'ok', txt = pct >= 90 ? 'Quase cheio' : pct >= 70 ? 'Atenção' : 'Tranquilo';
+  const mb = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toLocaleString('pt-BR', {maximumFractionDigits: b < 10485760 ? 1 : 0}) + ' MB';
+  return `<div class="card"><div class="pad"><div class="row" style="justify-content:space-between"><b>☁️ Uso da nuvem</b>${pillC(txt, cor)}</div>
+    <div class="sb" style="margin:8px 0 6px">Espaço usado: <b style="color:var(--tx)">~${mb(USO.total)} de 1.024 MB</b> (${pct < 1 ? 'menos de 1' : Math.round(pct)}%)</div>
+    <div class="barra" style="height:8px"><i style="width:${Math.max(1, Math.min(100, pct))}%;background:var(--${cor})"></i></div>
+    <p class="sb" style="line-height:1.45;margin:10px 0 0">Fica amarelo em 70% e vermelho em 90%. Aí você avisa o cliente ou contrata mais espaço.</p></div>
+    ${USO.por.length ? `<table class="tbl"><tr><th>Cliente</th><th>Registros</th><th>Espaço aprox.</th></tr>${USO.por.slice(0, 8).map(u => `<tr><td>${esc(u.nome)}</td><td>${u.n.toLocaleString('pt-BR')}</td><td>~${mb(u.b)}</td></tr>`).join('')}</table>` : ''}
+    <div class="pad sb" style="line-height:1.45;border-top:1px solid var(--bd)">As leituras do dia (50 mil grátis) só aparecem no site do Firebase › Uso. Se passar, o app só para até a madrugada; <b>nada é perdido</b>. <button class="mini" style="padding:0;color:var(--pri)" onclick="calcUso(true)">Atualizar</button></div></div>`;
+}
+function telaInicio(){
+  const conta = k => CLIS.filter(c => situ(c).k === k).length;
+  const lista = filtrados();
+  const mets = `<div class="grid4">
+      <div class="met m-ok"><div class="l">Oficiais</div><div class="v">${conta('ativo')}</div></div>
+      <div class="met m-blue"><div class="l">Em teste</div><div class="v">${conta('teste')}</div></div>
+      <div class="met m-warn"><div class="l">Atrasados</div><div class="v">${CLIS.filter(c => pagInfo(c).atraso > 0).length}</div></div>
+      <div class="met m-err"><div class="l">Pausados</div><div class="v">${conta('bloqueado')}</div></div></div>`;
+  if (!USO) setTimeout(() => calcUso(), 50);
+  if (LARGO()) {
+    return topo() + `<div class="wrap">${mets}<div class="g2"><div>
+      <div class="row" style="justify-content:space-between;gap:12px;margin-bottom:10px;align-items:flex-start"><div class="chips" style="margin:0">${chipsCli()}</div>${buscaHtml('width:260px;flex-shrink:0')}</div>
+      <div class="card">${lista.length ? `<table class="tbl"><tr><th>Cliente</th><th>App</th><th>Usuário</th><th>Situação</th><th>Mensalidade</th><th></th></tr>${lista.map(c => { const s = situ(c), p = pagInfo(c); return `<tr class="lnk" onclick="abrirCli('${c.id}')"><td><div class="row" style="gap:10px"><div class="av" style="width:34px;height:34px;font-size:13px">${esc(iniciais(c.nome))}</div><b>${esc(c.nome)}</b>${c.aviso ? ' 📢' : ''}</div></td><td>${esc(nomeApp(c.app))}</td><td>${esc(c.usuario)}</td><td>${pill(s)}${p.atraso > 0 ? ' ' + pillC('Atrasado', 'warn') : ''}</td><td>${c.valor ? fmt(c.valor) : '—'}</td><td class="sb">Abrir ›</td></tr>`; }).join('')}</table>` : '<div class="vazio">Nenhum cliente aqui.</div>'}</div>
+    </div><div>
+      <button class="btn p w" style="padding:12px" onclick="novoCliente()">+ Novo cliente</button>
+      <div class="secao">Indicações</div>${cardInd()}
+      <div class="secao">Nuvem</div>${cardUso()}
+      <div class="secao">Seus apps</div>${cardApps()}
+    </div></div></div>`;
   }
-  const t = totItens(itens);
-  confirmar('Virou venda?', `As peças vão <b>sair do estoque</b> e entrar em Vendas.<br>Total: <b>${fmt(t)}</b>`, 'Sim, vender', () => {
-    const reg = o || salvarOrc(true); if (!reg) return;
-    itens.forEach(i => { const p = prod(i.pid); p.qtd -= i.qtd; put('produtos', p); });
-    const v = {id: uid(), data: Date.now(), cliente: reg.cliente, itens: JSON.parse(JSON.stringify(itens))};
-    D.vendas.unshift(v); put('vendas', v);
-    reg.status = 'vendido'; put('orcamentos', reg); if (!o) rasc = null;
-    aba = 'vendas'; filtroV = 'hoje'; render(); toast('Venda registrada ✓');
-  }, false);
+  return topo() + `<div class="wrap">${mets}
+    <div class="row2"><button class="btn p" onclick="novoCliente()">+ Novo cliente</button><button class="btn" onclick="irIndicacoes()">🎁 Indicações${contaInd('teste') + contaInd('fechou') ? ` <span class="pill" style="background:var(--warn-bg);color:var(--warn)">${contaInd('teste') + contaInd('fechou')}</span>` : ''}</button></div>
+    <div class="secao">Clientes</div>
+    <div class="chips">${chipsCli()}</div>
+    ${buscaHtml('margin:2px 0 12px')}
+    <div class="card">${lista.length ? lista.map(linhaCli).join('') : '<div class="vazio">Nenhum cliente aqui.</div>'}</div>
+    <div class="secao">Seus apps</div>${cardApps()}
+    <div class="secao">Nuvem</div>${cardUso()}
+  </div>`;
 }
-function orcSalvos(){
-  if (!D.orcamentos.length) return '<div class="card"><div class="vazio">Nenhum orçamento salvo ainda.</div></div>';
-  return '<div class="card">' + [...D.orcamentos].sort((a, b) => b.data - a.data).map(o => {
-    const vend = o.status === 'vendido';
-    return `<div class="item" style="align-items:flex-start"><div class="info"><div class="nm">${esc(o.cliente || 'Sem nome')} <span class="tag ${vend ? 't-ok' : 't-warn'}">${vend ? 'Virou venda' : 'Aguardando'}</span></div>
-      <div class="sb">${o.itens.length} ${o.itens.length === 1 ? 'peça' : 'peças'} · ${dataTxt(o.data)}</div>
-      <div class="row" style="margin-top:6px;flex-wrap:wrap">${vend ? '' : `<button class="mini" style="padding-left:0" onclick="abrirOrc('${o.id}')">✏️ Abrir</button><button class="mini ok" onclick="virouVenda('${o.id}')">✓ Virou venda</button>`}<button class="mini" ${vend ? 'style="padding-left:0"' : ''} onclick="imgOrc('${o.id}')">📷 Imagem</button><button class="mini" onclick="apagarOrc('${o.id}')">🗑️</button></div></div>
-      <div style="text-align:right;white-space:nowrap"><div class="nm">${fmt(totItens(o.itens))}</div><div class="sb ok">+${fmt(lucItens(o.itens))}</div></div></div>`;
-  }).join('') + '</div>';
+function linhaCli(c){
+  const s = situ(c), p = pagInfo(c), pct = s.k === 'teste' ? Math.max(4, Math.min(100, (1 - (c.fimTeste - Date.now()) / ((c.fimTeste - (c.inicioTeste || c.criadoEm)) || 7 * DIA)) * 100)) : 0;
+  return `<div class="cli" onclick="abrirCli('${c.id}')"><div class="av">${esc(iniciais(c.nome))}</div>
+    <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><div class="nm">${esc(c.nome)}</div><div>${p.atraso > 0 ? pillC('Atrasado', 'warn') + ' ' : ''}${pill(s)}</div></div>
+    <div class="sb">${esc(nomeApp(c.app))} · ${esc(c.usuario)}${c.aviso ? ' · 📢' : ''}</div>
+    ${s.k === 'teste' ? `<div class="barra"><i style="width:${pct}%"></i></div>` : ''}</div><span class="sb" style="font-size:18px">›</span></div>`;
 }
-function abrirOrc(id){ const o = D.orcamentos.find(x => x.id === id); rasc = {id: o.id, cliente: o.cliente, itens: JSON.parse(JSON.stringify(o.itens))}; subOrc = 'novo'; render(); }
-function apagarOrc(id){ confirmar('Apagar orçamento?', 'Esse orçamento vai ser apagado de vez. As vendas e o estoque não mudam.', 'Apagar', () => { D.orcamentos = D.orcamentos.filter(x => x.id !== id); del('orcamentos', id); if (rasc && rasc.id === id) rasc = null; render(); }); }
-function orcLista(){
-  const l = D.produtos.filter(p => p.qtd > 0).sort((a, b) => a.nome.localeCompare(b.nome));
-  return `<p class="sb" style="margin:0 0 10px;line-height:1.45">Mostra só o que tem no estoque, com o preço. Pronta para mandar pro cliente.</p>
-  <div class="card">${l.length ? l.map(p => `<div class="item"><div class="info"><div class="nm">${esc(p.nome)}</div><div class="sb">por ${esc(p.un)}</div></div><div class="nm">${fmt(p.preco)}</div></div>`).join('') : '<div class="vazio">Nada no estoque ainda.</div>'}</div>
-  <button class="btn p w" onclick="imgLista()">📷 Gerar imagem da lista</button>`;
+function abrirCli(id){ telaAtual = 'inicio'; aberto = id; render(); window.scrollTo(0, 0); }
+function voltar(){ aberto = null; telaAtual = 'inicio'; render(); window.scrollTo(0, 0); }
+
+function acao(ico, titulo, explica, botoes, extra = ''){
+  return `<div class="acao"><div class="ico">${ico}</div><div class="tx"><div class="tt2">${titulo}</div><div class="ex">${explica}</div>${extra}<div class="bt">${botoes}</div></div></div>`;
 }
 
-/* ---------- PRODUTOS ---------- */
-function telaProdutos(){
-  return `<p class="sb" style="margin:0 0 10px;line-height:1.45">Cadastre o nome e os preços uma vez só. Depois é só digitar 2 letras que o produto aparece.</p>
-  <div class="row" style="margin-bottom:12px"><input placeholder="🔍 Buscar" value="${esc(buscaP)}" oninput="buscaP=this.value;$('listaP').innerHTML=listaProd()"><button class="btn p" style="white-space:nowrap" onclick="produtoModal()">+ Novo</button></div>
-  <div class="card" id="listaP">${listaProd()}</div>`;
-}
-function listaProd(){
-  const l = D.produtos.filter(p => norm(p.nome).includes(norm(buscaP))).sort((a, b) => a.nome.localeCompare(b.nome));
-  if (!l.length) return '<div class="vazio">Nenhum produto.</div>';
-  return l.map(p => `<div class="item"><div class="info"><div class="nm">${esc(p.nome)}</div><div class="sb">Paguei ${fmt(p.custo)} · vendo ${fmt(p.preco)} · <span class="ok">lucro ${fmt(p.preco - p.custo)}</span></div></div>
-    <button class="mini" onclick="produtoModal('${p.id}')" aria-label="Editar">✏️</button><button class="mini" onclick="apagarProd('${p.id}')" aria-label="Apagar">🗑️</button></div>`).join('');
-}
-function produtoModal(pid, nomeIni, depois){
-  const p = pid ? prod(pid) : null;
-  abrir(cab(p ? 'Editar produto' : 'Novo produto') + `
-    <label>Nome</label><input id="pN" value="${esc(p ? p.nome : nomeIni || '')}" placeholder="Ex.: Joelho 90° 25mm">
-    <div class="row2"><div><label>Unidade</label><input id="pU" list="uns" value="${esc(p ? p.un : 'peça')}"></div><div><label>Quantidade no estoque</label><input id="pQ" inputmode="numeric" value="${p ? p.qtd : ''}" placeholder="0"></div></div>
-    <div class="row2"><div><label>Paguei (cada)</label><input id="pC" inputmode="decimal" value="${p ? numBR(p.custo) : ''}" placeholder="0,00" oninput="pCalc()"></div><div><label>Vendo por (cada)</label><input id="pP" inputmode="decimal" value="${p ? numBR(p.preco) : ''}" placeholder="0,00" oninput="pCalc()"></div></div>
-    <div class="lucro-ln ok" id="pL"></div>
-    <label>Avisar estoque baixo quando tiver</label><input id="pM" inputmode="numeric" value="${p ? p.min : 0}">
-    <button class="btn p w" style="margin-top:16px" id="pOk">Salvar</button>${datalistUn()}`);
-  window.pCalc = () => { const c = num($('pC').value), v = num($('pP').value); $('pL').textContent = v ? `Lucro por ${$('pU').value || 'unidade'}: ${fmt(v - c)}${c ? ' (' + Math.round((v - c) / c * 100) + '%)' : ''}` : ''; };
-  pCalc();
-  $('pOk').onclick = () => {
-    const nome = $('pN').value.trim(); if (!nome) return toast('Digite o nome');
-    const dup = D.produtos.find(x => norm(x.nome) === norm(nome) && x !== p); if (dup) return toast('Já existe um produto com esse nome');
-    const dados = {nome, un: $('pU').value.trim() || 'peça', qtd: inteiro($('pQ').value), custo: num($('pC').value), preco: num($('pP').value), min: inteiro($('pM').value)};
-    if (!dados.preco) return toast('Coloque o preço de venda');
-    let r; if (p) { Object.assign(p, dados); r = p; } else { r = {id: uid(), ...dados}; D.produtos.push(r); }
-    put('produtos', r);
-    fechar(); if (depois) depois(r); else { render(); toast('Produto salvo'); }
-  };
-}
-function apagarProd(id){
-  const p = prod(id);
-  confirmar('Apagar produto?', `<b>${esc(p.nome)}</b> vai sair do cadastro${p.qtd > 0 ? ` e do estoque (tem ${p.qtd} ${esc(p.un)})` : ''}. As vendas antigas continuam guardadas.`, 'Apagar', () => {
-    D.produtos = D.produtos.filter(x => x.id !== id); del('produtos', id); render(); toast('Produto apagado');
-  });
-}
-
-/* ---------- AJUSTES ---------- */
-function telaAjustes(){
-  if (subAj === 'indique') return telaIndique();
-  if (subAj === 'plano') return telaPlano();
-  return `<div class="secao">Sua loja</div><div class="card pad">
-    <label style="margin-top:0">Nome da loja (aparece nas imagens)</label><input id="aL" value="${esc(D.cfg.loja)}">
-    <label>Orçamento vale por quantos dias</label><input id="aV" inputmode="numeric" value="${D.cfg.validade}">
-    <button class="btn p w" style="margin-top:14px" onclick="salvarLoja()">Salvar</button></div>
-  <div class="secao">Aparência (só neste aparelho)</div><div class="card pad"><div class="seg" style="margin:0">
-    <button class="${tema() !== 'escuro' ? 'on' : ''}" onclick="mudarTema('claro')">☀️ Claro</button><button class="${tema() === 'escuro' ? 'on' : ''}" onclick="mudarTema('escuro')">🌙 Escuro</button></div></div>
-  <div class="secao">Ajuda</div><div class="card"><div class="item so-instalar flex" onclick="instalarApp()" style="cursor:pointer"><div class="info nm">📲 Instalar o app no aparelho</div><span class="sb">›</span></div><div class="item" onclick="iniciarTour()" style="cursor:pointer"><div class="info nm">Ver o passo a passo de novo</div><span class="sb">›</span></div><div class="item" onclick="ajuda()" style="cursor:pointer"><div class="info nm">Para que serve cada aba</div><span class="sb">›</span></div>
-    <div class="item" onclick="subAj='plano';render();window.scrollTo(0,0)" style="cursor:pointer"><div class="info"><div class="nm">📄 Meu plano</div><div class="sb">Mensalidade e vencimento</div></div><span class="sb">›</span></div>
-    <div class="item" onclick="abrirIndique()" style="cursor:pointer;background:var(--ok-bg)"><div class="info"><div class="nm">🎁 Indique e ganhe</div><div class="sb">${fmtInd(VALOR_IND)} de desconto por indicação</div></div><span class="sb">›</span></div>
-    <a class="item" href="https://wa.me/${WHATS}" target="_blank" rel="noopener" style="cursor:pointer;text-decoration:none;color:inherit"><div class="info"><div class="nm">💬 Contato e suporte</div><div class="sb">Fale com a ${MARCA}</div></div><span class="sb">›</span></a></div>
-  <div class="secao">Conta</div><div class="card"><div class="item" onclick="trocarSenha()" style="cursor:pointer"><div class="info nm">🔑 Trocar minha senha</div><span class="sb">›</span></div><div class="item" onclick="confirmar('Sair do app?','Para entrar de novo, vai precisar do usuário e da senha.','Sair',sair)" style="cursor:pointer"><div class="info nm">Sair</div><span class="sb">›</span></div></div>
-  <div class="secao">Cópia de segurança</div><div class="card pad"><p class="sb" style="margin:0 0 10px;line-height:1.45">Seus dados já ficam guardados na nuvem. Se quiser, guarde também uma cópia no aparelho.</p>
-    <button class="btn w" onclick="backup()">💾 Salvar cópia no aparelho</button>
-    <div style="text-align:center;margin-top:10px"><button class="mini" style="font-size:12px;font-weight:400;text-decoration:underline" onclick="$('fRest').click()">Restaurar de uma cópia</button></div>
-    <input type="file" id="fRest" accept=".json,application/json" style="display:none" onchange="restaurar(this)"></div>`;
-}
-function salvarLoja(){ D.cfg.loja = $('aL').value.trim() || 'Minha Loja'; delete D.cfg.tel; D.cfg.validade = Math.max(1, inteiro($('aV').value) || 7); putCfg(); render(); toast('Salvo'); }
-function mudarTema(t){ try { localStorage.setItem('gs_tema', t); } catch(e) {} render(); }
-const senhaForte = a => a.length >= 6 && /[A-Z]/.test(a) && /[a-z]/.test(a);
-function trocarSenha(){
-  abrir(cab('Trocar minha senha') + `<label style="margin-top:4px">Senha atual</label>${campoSenha('tS0', 'autocomplete="current-password"')}
-    <label>Nova senha</label>${campoSenha('tS1', 'autocomplete="new-password"')}<label>Repita a nova senha</label>${campoSenha('tS2', 'autocomplete="new-password"')}
-    <p class="sb" style="margin:8px 0 0;line-height:1.45">A nova senha precisa ter <b>pelo menos 6 caracteres</b>, com <b>uma letra maiúscula</b> e <b>uma minúscula</b>. Ex.: <b>Loja2026</b></p>
-    <div style="background:var(--blue-bg);color:var(--blue);font-size:12.5px;border-radius:10px;padding:9px 11px;margin-top:10px">🔒 Só troca quem sabe a senha atual.</div>
-    <div id="tMsg"></div><button class="btn p w" style="margin-top:14px" id="tOk">Trocar senha</button>`);
-  const m = t => { $('tMsg').innerHTML = `<div class="msg" style="margin-top:10px">${t}</div>`; };
-  $('tOk').onclick = async () => {
-    const atual = $('tS0').value, a = $('tS1').value, b = $('tS2').value;
-    if (!atual) return m('Digite a senha atual.');
-    if (!senhaForte(a)) return m('A nova senha precisa ter pelo menos 6 caracteres, com uma letra maiúscula e uma minúscula.');
-    if (a !== b) return m('As duas senhas novas estão diferentes.');
-    if (a === atual) return m('A nova senha é igual à atual.');
-    $('tOk').textContent = 'Trocando…'; $('tOk').disabled = true;
-    try {
-      const u = FB.auth.currentUser;
-      await FB.reauthenticateWithCredential(u, FB.EmailAuthProvider.credential(u.email, atual));
-      await FB.updatePassword(u, a);
-      try { localStorage.setItem('gs_senha_' + CID, String(Date.now() + 120000)); } catch(e) {}
-      FB.setDoc(FB.doc(FB.db, 'trocas', CID), {em: FB.serverTimestamp()}).catch(e => console.error(e));
-      logUso('senha');
-      fechar(); toast('Senha trocada ✓');
-    } catch(e) {
-      console.error(e); $('tOk').textContent = 'Trocar senha'; $('tOk').disabled = false;
-      const c = e && e.code;
-      m(c === 'auth/wrong-password' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials' ? 'A senha atual está errada.'
-        : c === 'auth/too-many-requests' ? 'Muitas tentativas. Espere uns minutos e tente de novo.'
-        : c === 'auth/network-request-failed' ? 'Sem internet. Confira a conexão.' : 'Não consegui trocar a senha. Tente de novo.');
-    }
-  };
-}
-async function backup(){
-  try { await carregarAntigas(); } catch(e) { return toast('Não consegui juntar as vendas antigas. Confira a internet.'); }
-  const b = new Blob([JSON.stringify({copiaDe: Date.now(), produtos: D.produtos, vendas: D.vendas, orcamentos: D.orcamentos, cfg: D.cfg})], {type: 'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'copia-estoque-' + hojeTxt().replace(/\//g, '-') + '.json'; a.click();
-  toast('Cópia salva em Downloads');
-}
-function restaurar(inp){
-  const f = inp.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = async () => {
-    try { await carregarAntigas(); } catch(e) { return toast('Confira a internet e tente de novo.'); }
-    let x; try { x = JSON.parse(r.result); } catch(e) { return toast('Arquivo inválido'); }
-    if (!x || !Array.isArray(x.produtos)) return toast('Arquivo inválido');
-    const qt = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
-    const atual = `<b>${qt(D.produtos.length, 'produto', 'produtos')}, ${qt(D.vendas.length, 'venda', 'vendas')} e ${qt(D.orcamentos.length, 'orçamento', 'orçamentos')}</b>`;
-    const de = x.copiaDe ? new Date(x.copiaDe).toLocaleDateString('pt-BR') : (f.lastModified ? new Date(f.lastModified).toLocaleDateString('pt-BR') : '');
-    abrir(`<div style="text-align:center;font-size:34px">⚠️</div><b style="display:block;text-align:center;font-size:18px">Restaurar uma cópia?</b>
-      <p class="sb" style="text-align:center;line-height:1.5;font-size:14px">Isso vai <b style="color:var(--err)">apagar todos os registros atuais</b> (produtos, vendas e orçamentos) e colocar no lugar os da cópia.</p>
-      <div class="row2"><button class="btn" onclick="fechar()">Cancelar</button><button class="btn d" id="r1">Continuar</button></div>`);
-    $('r1').onclick = () => {
-      abrir(`<div style="text-align:center;font-size:34px">🗑️</div><b style="display:block;text-align:center;font-size:18px;color:var(--err)">Última confirmação</b>
-        <div style="margin:12px 0;background:var(--err-bg);color:var(--err);font-size:14px;line-height:1.5;border-radius:12px;padding:12px 14px">Vai apagar ${atual}. Não dá para desfazer.${de ? `<br>Cópia escolhida: de <b>${de}</b>.` : ''}</div>
-        <div class="row2"><button class="btn" onclick="fechar()">Cancelar</button><button class="btn dd" id="r2">Apagar e restaurar</button></div>`);
-      $('r2').onclick = async () => {
-        fechar();
-        const ops = [];
-        ['produtos','vendas','orcamentos'].forEach(n => { D[n].forEach(o => ops.push(['del', n, o.id])); (x[n] || []).forEach(o => ops.push(['set', n, o.id, {...o, id: undefined}])); });
-        if (x.cfg) { const c = {...x.cfg, tourVisto: true}; delete c.tel; ops.push(['set', 'cfg', 'geral', c]); }
-        rasc = null;
-        try { await emLote(ops); toast('Cópia restaurada'); } catch(e) { erroSalvar(e); }
-      };
-    };
-  };
-  r.readAsText(f); inp.value = '';
-}
-
-/* ---------- MEU PLANO (igual em todos os apps) ---------- */
+/* ---------- pagamentos: contas ---------- */
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const mesTxt = k => { const [y, m] = k.split('-').map(Number); return MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1) + '/' + y; };
-function proxVenc(c){
-  const dia = parseInt(c.vencimento); if (!c.valor || !dia || (c.status !== 'ativo' && c.status !== 'bloqueado')) return null;
-  const nm = (y, m) => new Date(y, m, Math.min(dia, new Date(y, m + 1, 0).getDate()), 23, 59, 59);
-  const pags = (c.pagamentos || []).map(p => p.mes).sort(); let y, m;
-  if (pags.length) [y, m] = pags[pags.length - 1].split('-').map(Number);
-  else { const b = new Date(c.ativadoEm || c.criadoEm || Date.now()); y = b.getFullYear(); m = b.getMonth(); if (nm(y, m) < b) m++; }
-  return nm(y, m).getTime();
+const mesKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+function diaNoMes(y, m, dia){ const ult = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(dia, ult), 23, 59, 59); }
+function pagInfo(c){
+  const r = {prox: null, atraso: 0, mesDevido: null};
+  const dia = parseInt(c.vencimento); if (!c.valor || !dia || (c.status !== 'ativo' && c.status !== 'bloqueado')) return r;
+  const pags = (c.pagamentos || []).map(p => p.mes).sort();
+  let y, m;
+  if (pags.length) { [y, m] = pags[pags.length - 1].split('-').map(Number); /* m (1 a 12) já é o índice do mês seguinte */ }
+  else { const base = new Date(c.ativadoEm || c.criadoEm || Date.now()); y = base.getFullYear(); m = base.getMonth(); if (diaNoMes(y, m, dia) < base) m++; }
+  const venc = diaNoMes(y, m, dia); r.prox = venc.getTime(); r.mesDevido = mesKey(venc);
+  r.atraso = Date.now() > r.prox ? Math.floor((Date.now() - r.prox) / DIA) + 1 : 0;
+  return r;
 }
-function telaPlano(){
-  const c = CLI || {}, st = statusCli(), pv = proxVenc(c), pags = (c.pagamentos || []).slice().sort((a, b) => b.mes.localeCompare(a.mes)), ult = pags[0];
-  const plano = st.pausado ? 'Pausado' : c.status === 'ativo' ? 'Oficial' : 'Teste grátis';
-  let tag = '';
-  if (st.pausado) tag = '<span class="tag t-err">Pagamento pendente</span>';
-  else if (pv) { const f = Math.ceil((pv - Date.now()) / 86400000); tag = f < 0 ? '<span class="tag t-err">Vencida</span>' : f <= 5 ? `<span class="tag t-warn">Vence em ${f} ${f === 1 ? 'dia' : 'dias'}</span>` : '<span class="tag t-ok">Em dia ✓</span>'; }
-  else if (c.status === 'teste') tag = `<span class="tag t-warn">Até ${new Date(c.fimTeste).toLocaleDateString('pt-BR')}</span>`;
-  const linha = (l, v) => `<div class="item"><div class="info"><div class="sb" style="margin:0">${l}</div><div class="nm">${v}</div></div></div>`;
-  return `<button class="mini" style="padding:4px 0 10px;font-size:14px" onclick="subAj='';render()">‹ Voltar para Ajustes</button>
-    <div class="card pad"><div class="row" style="justify-content:space-between"><div><div class="sb" style="margin:0">Plano</div><div class="nm" style="font-size:18px">${plano}</div></div>${tag}</div></div>
-    <div class="card">${linha('Mensalidade', c.valor ? fmt(c.valor) : 'A combinar')}${pv ? linha('Próximo vencimento', new Date(pv).toLocaleDateString('pt-BR')) : ''}${linha('Último pagamento', ult ? `${mesTxt(ult.mes)} · pago em ${new Date(ult.em).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'})}` : '—')}</div>
-    <p class="sb" style="line-height:1.45;margin:4px 2px 12px">Para pagar ou tirar dúvidas, fale com a ${MARCA}. O pagamento não é feito pelo app.</p>
-    <a class="btn w" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">💬 Falar com a ${MARCA}</a>`;
+function pillPag(c){
+  const p = pagInfo(c); if (!p.prox) return '';
+  if (p.atraso > 0) return pillC(`Atrasado ${p.atraso} ${p.atraso === 1 ? 'dia' : 'dias'}`, 'warn');
+  const f = Math.ceil((p.prox - Date.now()) / DIA);
+  return f <= 5 ? pillC(`Vence em ${f} ${f === 1 ? 'dia' : 'dias'}`, 'blue') : pillC('Pagamento em dia', 'ok');
 }
 
-/* ---------- INDIQUE E GANHE (igual em todos os apps) ---------- */
-const fmtInd = v => Number.isInteger(v) ? 'R$ ' + v : fmt(v);
-const ST_IND = {teste: ['Em teste', 't-warn'], fechou: ['Fechou', 't-blue'], naofechou: ['Não fechou', 't-n'], desconto: ['Desconto dado', 't-ok']};
-function abrirIndique(){ subAj = 'indique'; render(); window.scrollTo(0, 0); }
-function fecharIndique(){ subAj = ''; render(); window.scrollTo(0, 0); }
-function telaIndique(){
-  const cod = CLI && CLI.codigo, lista = ((CLI && CLI.indicacoes) || []).slice().sort((a, b) => (b.n || 0) - (a.n || 0));
-  const passo = (n, t) => `<div class="item" style="padding:10px 14px"><span style="width:24px;height:24px;border-radius:50%;background:var(--pri-bg);color:var(--pri);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none">${n}</span><span>${t}</span></div>`;
-  return `<button class="mini" style="padding:4px 0 10px;font-size:14px" onclick="fecharIndique()">‹ Voltar para Ajustes</button>
-    <div style="background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px"><div style="font-size:30px;font-weight:700">${fmtInd(VALOR_IND)}</div><div style="font-size:13.5px;line-height:1.4;margin-top:4px">de desconto na mensalidade para<br>cada indicação que contratar</div></div>
-    <div class="card">${passo(1, 'Você envia')}${passo(2, 'A pessoa fala com o Gustavo e testa 7 dias')}${passo(3, 'Se ela contratar, você ganha o desconto')}</div>
-    <div class="card pad" style="display:flex;align-items:center;justify-content:space-between">${cod ? `<div><div class="sb" style="margin:0 0 2px">Seu código</div><b style="font-size:22px;letter-spacing:.08em">${esc(cod)}</b></div><button class="btn s" onclick="copiarCodigo()">Copiar</button>` : `<div class="sb" style="margin:0;line-height:1.45">Seu código está sendo criado. Volte aqui daqui a pouco.</div>`}</div>
-    <button class="btn w" style="background:#25a35a;border-color:#25a35a;color:#fff;padding:12px" onclick="indicarWhats()" ${cod ? '' : 'disabled'}>💬 Indicar pelo WhatsApp</button>
-    <div style="text-align:center;margin:10px 0 4px"><button class="mini" style="color:var(--pri)" onclick="regrasIndique()">Ver todas as regras</button></div>
-    <div class="secao">Minhas indicações</div>
-    <div class="card">${lista.length ? lista.map(i => { const [t, c] = ST_IND[i.status] || ST_IND.teste; return `<div class="item"><div class="info"><div class="nm">Indicação nº ${i.n}</div><div class="sb">${new Date(i.data).toLocaleDateString('pt-BR')}</div></div><span class="tag ${c}">${t}</span></div>`; }).join('') : '<div class="vazio">Nenhuma indicação ainda.</div>'}</div>`;
+function telaCliente(c){
+  const s = situ(c), a = appDe(c.app), p = pagInfo(c), pags = (c.pagamentos || []).slice().sort((x, y) => y.mes.localeCompare(x.mes));
+  const tr = TROCAS[c.id] || 0, tp = c.senhaTrocadaEm || 0;
+  const senhaTxt = tr > tp ? `Trocada pelo cliente em ${dataHora(tr)}` : tp ? `Trocada por você em ${dataBR(tp)}` : 'Não fica guardada 🔒';
+  const ult = ATIV.filter(x => x.tipo === 'uso')[0];
+  const situacao = (c.status === 'ativo' ? acao('✅', 'Versão oficial ativa', `Liberado desde ${dataBR(c.ativadoEm)}. Se precisar, dá pra voltar para teste.`, `<button class="btn" onclick="voltarTeste('${c.id}')">Voltar para teste (7 dias)</button>`)
+      : acao('✅', 'Ativar versão oficial', 'Use quando o cliente pagar. O app fica liberado <b>sem limite de dias</b> e o aviso de teste some do topo.', `<button class="btn g" onclick="ativar('${c.id}')">Ativar oficial</button>`)) +
+    (c.status !== 'ativo' ? acao('⏳', 'Dias de teste', `${c.status === 'teste' ? `Hoje o teste vai até <b>${dataBR(c.fimTeste)}</b>. ` : ''}Some dias ou escolha a data exata. O cliente vê no topo do app quantos dias faltam.`, [3, 7, 15, 30].map(d => `<button class="btn" onclick="maisDias('${c.id}',${d})">+${d}</button>`).join('') + `<button class="btn" onclick="escolherData('${c.id}')">📅 Escolher data</button>`) : '');
+  const pausa = c.status === 'bloqueado'
+    ? acao('⏸️', 'App pausado', `Desde ${dataBR(c.pausadoEm)}. O cliente só vê os dados e o valor pendente. Volta sozinho quando você marcar <b>Recebi o pagamento</b>.`, `<button class="btn" onclick="liberar('${c.id}')">Liberar sem registrar pagamento</button>`)
+    : acao('⏸️', 'Pausar por falta de pagamento', 'O cliente continua vendo os dados, mas <b>não consegue mudar nada</b>. Aparece um aviso pequeno com o valor pendente.', `<button class="btn d" onclick="pausar('${c.id}')">Pausar</button>`);
+  const pagamentos = `<div class="pad"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div><div class="sb">Mensalidade</div><div class="nm" style="font-size:19px">${c.valor ? fmt(c.valor) : '—'}</div></div><div><div class="sb">Vence todo dia</div><div class="nm" style="font-size:19px">${esc(c.vencimento || '—')}</div></div><div><div class="sb">Próximo vencimento</div><div class="nm" style="font-size:19px">${p.prox ? dataBR(p.prox) : '—'}</div></div><button class="btn s" onclick="editarCobranca('${c.id}')">Editar</button></div>
+      ${!c.valor || !c.vencimento ? '<p class="sb" style="margin:8px 0 0">Coloque o valor e o dia em <b>Editar</b> para o painel controlar os pagamentos.</p>' : ''}</div>
+    <div class="pad" style="border-top:1px solid var(--bd)"><button class="btn g" onclick="recebi('${c.id}')">✅ Recebi o pagamento</button> <span class="sb" style="margin-left:6px">marca o mês como pago</span></div>
+    ${pags.length || p.mesDevido ? `<table class="tbl" style="border-top:1px solid var(--bd)"><tr><th>Mês</th><th>Valor</th><th>Pago em</th><th></th></tr>
+      ${p.mesDevido && !pags.some(x => x.mes === p.mesDevido) ? `<tr><td>${mesTxt(p.mesDevido)}</td><td>${fmt(c.valor)}</td><td>—</td><td>${p.atraso > 0 ? pillC('Atrasado', 'warn') : pillC('Vence ' + dataBR(p.prox).slice(0, 5), 'blue')}</td></tr>` : ''}
+      ${pags.slice(0, 12).map(x => `<tr><td>${mesTxt(x.mes)}</td><td>${fmt(x.valor)}</td><td>${dataBR(x.em)}</td><td>${pillC('Pago', 'ok')} <button class="mini" onclick="apagarPag('${c.id}','${x.mes}')" aria-label="Apagar">×</button></td></tr>`).join('')}</table>` : ''}
+    <div class="pad" style="border-top:1px solid var(--bd)"><div class="nm">📝 Anotações (só você vê)</div><div class="sb" style="line-height:1.45">${PRIV[c.id] && PRIV[c.id].notas ? esc(PRIV[c.id].notas) : 'Nenhuma. Use Editar para anotar.'}</div></div>`;
+  const avPag = acao('🔔', 'Lembrete de vencimento', 'Faixa discreta no app avisando o dia e o valor da mensalidade.', `<button class="btn" onclick="lembrete('${c.id}')">Mandar lembrete</button>`) + pausa;
+  const com =
+    acao('📢', 'Aviso no app', 'Faixa discreta no topo do app, <b>só para este cliente</b>. Escolha o tipo: informação ou atualização (com dia, hora e o que muda).',
+      `<button class="btn" onclick="aviso('${c.id}')">${c.aviso ? 'Mudar aviso' : 'Escrever aviso'}</button>${c.aviso ? `<button class="btn d" onclick="tirarAviso('${c.id}')">Tirar aviso</button>` : ''}`,
+      c.aviso ? prevAviso(c.aviso, c.avisoTipo, c) : '') +
+    acao('💬', 'WhatsApp', 'Abre o WhatsApp com a mensagem pronta. <b>Você escolhe o contato</b> (o número não fica salvo).',
+      `<button class="btn" onclick="mandarAcesso('${c.id}')">📲 Mandar acesso</button><button class="btn" onclick="msgPronta('${c.id}')">💬 Mensagens prontas</button>`);
+  const acesso =
+    acao('🔑', 'Trocar senha', 'Use quando o cliente esquecer. A senha nova aparece <b>só uma vez</b>, para você copiar e mandar. Depois não fica guardada.', `<button class="btn" onclick="novaSenha('${c.id}')">Trocar senha</button>`) +
+    acao('✏️', 'Editar nome', 'Nome do cliente ou da loja.', `<button class="btn" onclick="editarNome('${c.id}')">Editar</button>`) +
+    acao('🧹', 'Apagar dados de exemplo', 'Apaga <b>todos os produtos, vendas e orçamentos</b> para ele começar do zero. O nome da loja continua. Pede confirmação duas vezes.', `<button class="btn d" onclick="apagarDados('${c.id}')">Apagar dados</button>`) +
+    acao('🗑️', 'Encerrar cliente', 'Para quem não pagou ou não quer mais: <b>apaga todos os dados da nuvem</b> e remove do painel. O login para de funcionar. Pede confirmação duas vezes.', `<button class="btn d" onclick="encerrar('${c.id}')">Encerrar cliente…</button>`);
+  const ativ = `<div class="card">${ATIV.length ? `<table class="tbl"><tr><th>Quando</th><th>O que aconteceu</th></tr>${ATIV.slice(0, 15).map(x => `<tr><td class="sb" style="white-space:nowrap">${dataCurta(x.em)}</td><td>${esc(x.txt || (x.tipo === 'uso' ? `Cliente usou o app (${x.aparelho || 'aparelho'})` : x.tipo === 'senha' ? 'Cliente trocou a senha' : ''))}</td></tr>`).join('')}</table>` : '<div class="vazio">Nada nos últimos 30 dias.</div>'}
+    <div class="pad sb" style="border-top:1px solid var(--bd)">Mostra os últimos 30 dias. Ajuda a perceber se alguém mexeu sem você saber.</div></div>`;
+  const cab1 = `<div class="card"><div class="pad row" style="gap:12px"><div class="av" style="width:52px;height:52px;font-size:18px">${esc(iniciais(c.nome))}</div>
+      <div style="flex:1;min-width:0"><div class="nm" style="font-size:18px">${esc(c.nome)}</div><div class="sb">${esc(a.nome)}</div></div><div style="text-align:right">${pill(s)} ${pillPag(c)}</div></div>
+      <div class="info ${LARGO() ? 'info5' : ''}"><div><div class="l">Usuário</div><div class="v">${esc(c.usuario)}</div></div>
+      <div><div class="l">${c.status === 'ativo' || c.status === 'bloqueado' ? 'Oficial desde' : 'Teste até'}</div><div class="v">${dataBR(c.status === 'ativo' || c.status === 'bloqueado' ? c.ativadoEm : c.fimTeste)}</div></div>
+      <div><div class="l">Senha</div><div class="v" title="${esc(senhaTxt)}">${esc(senhaTxt)}</div></div>
+      <div><div class="l">Último uso do app</div><div class="v">${ult ? dataCurta(ult.em) : '—'}</div></div>
+      <div ${LARGO() ? '' : 'style="grid-column:1 / -1"'}><div class="l">Código de indicação</div><div class="v" style="letter-spacing:.06em">${esc(c.codigo || 'gerando…')} <span class="sb" style="letter-spacing:0;font-weight:400">· ${(c.indicacoes || []).length} indic.</span></div></div></div>
+      ${a.url ? `<div class="pad"><a class="btn w" style="display:block;text-align:center;text-decoration:none" href="${esc(a.url)}" target="_blank">🔗 Abrir o app (${esc(a.url.replace(/^https?:\/\//, ''))})</a></div>` : ''}</div>`;
+  const colA = `<div class="secao">Situação</div><div class="card">${situacao || acao('✅', 'Versão oficial', '', '')}</div>
+    <div class="secao">Pagamentos</div><div class="card">${pagamentos}</div><div class="card">${avPag}</div>`;
+  const colB = `<div class="secao">Falar com o cliente</div><div class="card">${com}</div>
+    <div class="secao">Acesso</div><div class="card">${acesso}</div>
+    <div class="secao">Atividades</div>${ativ}`;
+  return topo() + `<div class="wrap">
+    <button class="btn s" onclick="voltar()" style="margin-bottom:12px">← Voltar</button>
+    ${cab1}${LARGO() ? `<div class="g2b"><div>${colA}</div><div>${colB}</div></div>` : colA + colB}
+  </div>`;
 }
-function regrasIndique(){
-  const l = (i, t) => `<div class="item" style="padding:10px 14px;align-items:flex-start"><span>${i}</span><span style="line-height:1.4">${t}</span></div>`;
-  abrir(cab('Regras') + `<div class="card" style="margin-top:8px">${l('✅', 'Vale só quando a pessoa indicada <b>contrata a versão oficial</b>.')}${l('♾️', '<b>Não tem limite</b>: quanto mais indicar, mais desconto.')}${l('📅', 'O desconto entra na <b>próxima mensalidade</b>.')}${l('🔒', 'O app não guarda nome nem telefone de quem você indicou.')}</div><button class="btn p w" onclick="fechar()">Entendi</button>`);
+const dataCurta = t => { const d = new Date(t); return mesmoDiaP(t, Date.now()) ? 'Hoje, ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : d.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'}) + ' ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); };
+const mesmoDiaP = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+function mudarTema(){ const t = document.documentElement.dataset.theme === 'dark' ? 'claro' : 'escuro'; try { localStorage.setItem('gs_tema_painel', t); } catch(e) {} document.documentElement.dataset.theme = t === 'escuro' ? 'dark' : 'light'; corBarra(); }
+function sair(){ unsubs.forEach(u => u()); unsubs = []; aberto = null; if (unsubAtiv) { unsubAtiv(); unsubAtiv = null; ativCid = null; } FB.signOut(FB.auth); }
+
+/* ---------- atividades (últimos 30 dias) ---------- */
+const emMs = e => e && e.toMillis ? e.toMillis() : (typeof e === 'number' ? e : 0);
+function ligarAtividades(){
+  if (aberto === ativCid) return;
+  if (unsubAtiv) { unsubAtiv(); unsubAtiv = null; }
+  ativCid = aberto; ATIV = [];
+  if (!aberto) return;
+  const cid = aberto;
+  unsubAtiv = FB.onSnapshot(FB.query(FB.collection(FB.db, 'atividades'), FB.where('cliente', '==', cid)), s => {
+    const lim = Date.now() - 30 * DIA, velhos = [];
+    ATIV = s.docs.map(d => { const x = {id: d.id, ...d.data()}; x.em = emMs(x.em); if (x.em && x.em < lim) velhos.push(d.id); return x; }).filter(x => !x.em || x.em >= lim).sort((a, b) => b.em - a.em);
+    velhos.slice(0, 400).forEach(id => FB.deleteDoc(FB.doc(FB.db, 'atividades', id)).catch(() => {}));
+    if (aberto === cid && !$('modal').innerHTML) render();
+  }, e => console.error(e));
 }
-function copiarCodigo(){ const c = CLI && CLI.codigo; if (!c) return; (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => toast('Código copiado')).catch(() => toast('Código: ' + c)); }
-const textoIndique = cod => `Oi! Uso um app para controlar meu estoque e vendas e estou gostando. Se quiser testar 7 dias grátis, fale com o Gustavo no WhatsApp ${WHATS_TXT} e diga o código ${cod} 😉\nwa.me/${WHATS}`;
-function arteIndique(cod){
-  const W = 1080, H = 1080, F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', COR = '#c2552b';
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const corta = (t, max) => { if (x.measureText(t).width <= max) return t; while (t.length && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
-  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-  x.fillStyle = COR; x.fillRect(0, 0, W, 330);
-  x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.9)'; x.font = `400 40px ${F}`; x.fillText(corta('Indicação de ' + D.cfg.loja, W - 120), W / 2, 130);
-  x.fillStyle = '#fff'; x.font = `700 84px ${F}`; x.fillText('Ganhe 7 dias grátis', W / 2, 240);
-  x.fillStyle = '#22211f'; x.font = `400 44px ${F}`;
-  const pal = APP_DESC.split(' '); let ln = '', ls = [];
-  pal.forEach(w => { const t = ln ? ln + ' ' + w : w; if (x.measureText(t).width > W - 160) { ls.push(ln); ln = w; } else ln = t; }); ls.push(ln);
-  ls.forEach((t, i) => x.fillText(t, W / 2, 440 + i * 60));
-  const y = 440 + ls.length * 60 + 50;
-  x.font = `800 96px ${F}`; const wc = x.measureText(cod).width + 120;
-  x.setLineDash([18, 12]); x.lineWidth = 6; x.strokeStyle = COR; x.beginPath(); x.roundRect ? x.roundRect((W - wc) / 2, y, wc, 160, 28) : x.rect((W - wc) / 2, y, wc, 160); x.stroke(); x.setLineDash([]);
-  x.fillStyle = COR; x.fillText(cod, W / 2, y + 115);
-  x.fillStyle = '#22211f'; x.font = `400 40px ${F}`; x.fillText('Fale com o Gustavo e diga este código', W / 2, y + 250);
-  x.fillStyle = '#f5f4f0'; x.fillRect(0, H - 130, W, 130);
-  x.fillStyle = '#6b6a66'; x.font = `400 36px ${F}`; x.fillText(`${MARCA} · WhatsApp ${WHATS_TXT}`, W / 2, H - 52);
-  return c;
-}
-async function indicarWhats(){
-  const cod = CLI && CLI.codigo; if (!cod) return;
-  const txt = textoIndique(cod);
+function log(cid, txt){ FB.setDoc(FB.doc(FB.db, 'atividades', rid()), {cliente: cid, tipo: 'painel', txt: 'Você: ' + txt, em: Date.now()}).catch(e => console.error(e)); }
+
+/* ---------- uso da nuvem (aproximado) ---------- */
+let calcUsoRodando = false;
+async function calcUso(forcar){
+  if (calcUsoRodando || (USO && !forcar)) return; calcUsoRodando = true;
   try {
-    const c = arteIndique(cod);
-    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-    const file = new File([blob], 'indicacao-' + cod + '.png', {type: 'image/png'});
-    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text: txt}); return; }
-    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = file.name; a.click();
-    toast('Imagem salva. Anexe ela na conversa');
-  } catch(e) { if (e && e.name === 'AbortError') return; console.error(e); }
-  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    const por = [];
+    for (const c of CLIS) {
+      let n = 0;
+      for (const col of (COLECOES[c.app] || COLECOES.estoque)) { try { const r = await FB.getCountFromServer(FB.collection(FB.db, 'dados', c.id, col)); n += r.data().count; } catch(e) { console.error(e); } }
+      por.push({nome: c.nome, n, b: n * 900});
+    }
+    por.sort((a, b) => b.b - a.b);
+    USO = {total: por.reduce((s, u) => s + u.b, 0) + CLIS.length * 4000, por};
+  } finally { calcUsoRodando = false; }
+  if (!aberto && telaAtual === 'inicio' && !$('modal').innerHTML) render();
 }
 
-/* ---------- AJUDA E TOUR ---------- */
-const AJUDA = [
-  ['Estoque', 'Mostra tudo que você tem, a quantidade e o lucro de cada peça. Toque em <b>Vender</b> para dar baixa, e em <b>+ Entrada</b> quando chegar mercadoria. Fica vermelho quando está acabando.'],
-  ['Vendas', 'Tudo que você vendeu, com o total e o lucro. Escolha o período (hoje, 7 dias, mês). Em cada venda dá para gerar um <b>recibo</b> em imagem ou <b>cancelar</b> (as peças voltam para o estoque).'],
-  ['Orçamento', 'Monte o orçamento buscando as peças. Depois toque em <b>Gerar imagem</b> e mande no WhatsApp. Se o cliente aprovar, toque em <b>Virou venda</b>. Em <b>Lista de preços</b> você gera uma imagem com tudo que tem disponível. O lucro <b>nunca</b> aparece nas imagens.'],
-  ['Produtos', 'Cadastro dos produtos: nome, unidade, quanto você pagou e por quanto vende. Faça uma vez só, e depois o nome aparece sozinho quando você digita.'],
-  ['Ajustes', 'Nome da loja (aparece nas imagens), modo claro ou escuro, <b>Meu plano</b> (mensalidade e vencimento), troca de senha, cópia de segurança, suporte e <b>Indique e ganhe</b>.'],
-  ['Celular e computador', 'Entre com o mesmo usuário e senha nos dois. Tudo que você fizer em um aparece no outro.']
-];
-function ajuda(){ abrir(cab('Como usar') + '<div class="help">' + AJUDA.map(([t, d]) => `<h4>${t}</h4><p>${d}</p>`).join('') + `</div><button class="btn w" style="margin-top:18px" onclick="fechar();iniciarTour()">Ver o passo a passo</button>`); }
-const TOUR = [
-  ['estoque', 'Bem-vindo! 👋', 'Este é o seu app de estoque. Vou mostrar rapidinho cada parte. Os produtos que estão aqui são só exemplos.'],
-  ['estoque', 'Estoque', 'Aqui ficam seus produtos e o lucro de cada um. Toque em <b>Vender</b> que o estoque baixa sozinho.'],
-  ['vendas', 'Vendas', 'Tudo que você vendeu, com total e lucro. Dá para gerar recibo para o cliente.'],
-  ['orcamento', 'Orçamento', 'Monte orçamentos e a lista de preços e mande como imagem. O lucro só você vê.'],
-  ['produtos', 'Produtos', 'Cadastre o nome e o preço uma vez só. Depois é só digitar 2 letras.'],
-  ['ajustes', 'Ajustes', 'Nome da loja e modo escuro. Quando quiser rever, toque no <b>?</b> lá em cima.']
-];
-function iniciarTour(){ fechar(); tourPasso = 0; mostrarTour(); }
-function mostrarTour(){
-  if (tourPasso < 0 || tourPasso >= TOUR.length) { $('tourBox').innerHTML = ''; if (D.cfg && !D.cfg.tourVisto) { D.cfg.tourVisto = true; putCfg(); } aba = 'estoque'; render(); return; }
-  const [a, t, d] = TOUR[tourPasso]; aba = a; render();
-  const ult = tourPasso === TOUR.length - 1;
-  $('tourBox').innerHTML = `<div class="tour"><div class="c"><h4>${t}</h4><p>${d}</p><div class="row" style="justify-content:space-between"><span class="dots">${tourPasso + 1} de ${TOUR.length}</span><div class="row">${ult ? '' : '<button class="mini" onclick="tourPasso=-1;mostrarTour()">Pular</button>'}<button class="btn p s" onclick="tourPasso++;mostrarTour()">${ult ? 'Começar' : 'Próximo'}</button></div></div></div></div>`;
+/* ---------- ações de situação ---------- */
+const upd = (id, d, ok) => FB.updateDoc(cliRef(id), d).then(() => toast(ok)).catch(erro);
+function ativar(id){ confirmar('Ativar versão oficial?', `<b>${esc(cli(id).nome)}</b> vai usar o app sem limite de dias.`, 'Ativar', () => { log(id, 'ativou a versão oficial'); upd(id, {status: 'ativo', ativadoEm: Date.now()}, 'Versão oficial ativada ✓'); }, false); }
+function voltarTeste(id){ confirmar('Colocar em teste?', `<b>${esc(cli(id).nome)}</b> vai ter 7 dias de teste a partir de hoje.`, 'Confirmar', () => { log(id, 'colocou em teste (7 dias)'); upd(id, {status: 'teste', inicioTeste: Date.now(), fimTeste: Date.now() + 7 * DIA}, 'Em teste por 7 dias'); }, false); }
+function novoFim(c, fim){ return {status: 'teste', fimTeste: fim, inicioTeste: c.status === 'teste' ? (c.inicioTeste || c.criadoEm) : Date.now()}; }
+function maisDias(id, d){
+  const c = cli(id), base = Math.max(Date.now(), c.status === 'teste' ? c.fimTeste : 0), fim = base + d * DIA;
+  confirmar(`Dar +${d} dias de teste?`, `<b>${esc(c.nome)}</b> vai ficar em teste até <b>${dataBR(fim)}</b>.`, `Dar +${d} dias`, () => { log(id, `deu +${d} dias de teste (até ${dataBR(fim)})`); upd(id, novoFim(c, fim), `+${d} dias ✓`); }, false);
+}
+const isoDia = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function escolherData(id){
+  const c = cli(id), atual = c.status === 'teste' && c.fimTeste > Date.now() ? c.fimTeste : Date.now();
+  abrir(cab('Dias de teste · ' + esc(c.nome)) + `<p class="sb" style="margin:4px 0 6px">${c.status === 'teste' ? `Hoje o teste vai até <b style="color:var(--tx)">${dataBR(c.fimTeste)}</b>.` : 'Escolha até quando ele pode testar.'}</p>
+    <label>Teste vai até</label><input id="dtF" type="date" min="${isoDia(Date.now())}" value="${isoDia(atual + 7 * DIA)}">
+    <p class="sb" style="margin:8px 0 0">ou some dias:</p>
+    <div class="row2" style="margin-top:4px"><div><label style="margin-top:0">Quantos dias a mais</label><input id="dtD" inputmode="numeric" placeholder="ex.: 10"></div><div></div></div>
+    <div id="dtPrev"></div><button class="btn p w" style="margin-top:12px" id="dtOk">Salvar</button>`);
+  const fimDe = () => { const v = $('dtF').value; if (!v) return 0; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d, 23, 59).getTime(); };
+  const prev = () => { const f = fimDe(); $('dtPrev').innerHTML = f > Date.now() ? `<div class="ok-box" style="margin-top:12px">✅ Vai ficar em teste até <b>${dataBR(f)}</b> (${Math.ceil((f - Date.now()) / DIA)} dias a partir de hoje).</div>` : '<div class="msg" style="margin-top:12px">Escolha uma data a partir de hoje.</div>'; };
+  $('dtF').oninput = prev;
+  $('dtD').oninput = () => { const n = parseInt($('dtD').value); if (n > 0) { $('dtF').value = isoDia(atual + n * DIA); prev(); } };
+  prev();
+  $('dtOk').onclick = () => { const f = fimDe(); if (!(f > Date.now())) return toast('Escolha uma data a partir de hoje'); fechar(); log(id, `mudou o teste para até ${dataBR(f)}`); upd(id, novoFim(c, f), 'Teste até ' + dataBR(f) + ' ✓'); };
 }
 
-/* ---------- IMAGENS (orçamento, recibo, lista) ---------- */
-function arte({titulo, linha2, linhas, total, rodape}){
-  const W = 1080, P = 64, F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', COR = '#c2552b';
-  const hHead = TEL_IMG ? 230 : 190, hTit = 150, hRow = 112, hTot = total != null ? 150 : 0, hRod = 130;
-  const H = hHead + hTit + Math.max(1, linhas.length) * hRow + hTot + hRod;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const corta = (t, max) => { if (x.measureText(t).width <= max) return t; while (t.length && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
-  x.fillStyle = COR; x.fillRect(0, 0, W, hHead);
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `700 60px ${F}`; x.fillText(corta(D.cfg.loja, W - 2 * P), W / 2, TEL_IMG ? 112 : 118);
-  if (TEL_IMG) { x.font = `400 36px ${F}`; x.fillText('WhatsApp: ' + TEL_IMG, W / 2, 172); }
-  let y = hHead;
-  x.textAlign = 'left'; x.fillStyle = '#22211f'; x.font = `700 48px ${F}`; x.fillText(titulo, P, y + 78);
-  x.fillStyle = '#6b6a66'; x.font = `400 34px ${F}`; x.fillText(corta(linha2, W - 2 * P), P, y + 126);
-  y += hTit;
-  x.fillStyle = '#e3e1da'; x.fillRect(P, y, W - 2 * P, 2);
-  linhas.forEach(l => {
-    x.textAlign = 'right'; x.fillStyle = '#22211f'; x.font = `700 40px ${F}`; x.fillText(l.dir, W - P, y + 66); const wd = x.measureText(l.dir).width;
-    x.textAlign = 'left'; x.font = `600 40px ${F}`; x.fillText(corta(l.esq, W - 2 * P - wd - 40), P, y + (l.sub ? 56 : 66));
-    if (l.sub) { x.fillStyle = '#6b6a66'; x.font = `400 30px ${F}`; x.fillText(l.sub, P, y + 96); }
-    y += hRow; x.fillStyle = '#efede7'; x.fillRect(P, y - 1, W - 2 * P, 2);
+/* ---------- pagamentos ---------- */
+function recebi(id){
+  const c = cli(id), p = pagInfo(c), hoje = new Date();
+  const mesPadrao = p.mesDevido || mesKey(hoje);
+  abrir(cab('Recebi o pagamento · ' + esc(c.nome)) + `<p class="sb" style="line-height:1.45;margin-top:0">Marque depois de conferir o comprovante no WhatsApp. ${c.status === 'bloqueado' ? '<b>O app dele volta a funcionar na hora.</b>' : ''}</p>
+    <div class="row2"><div><label>Mês pago</label><input id="rM" type="month" value="${mesPadrao}"></div><div><label>Valor (R$)</label><input id="rV" inputmode="decimal" value="${c.valor ? String(c.valor).replace('.', ',') : ''}"></div></div>
+    <button class="btn g w" style="margin-top:14px" id="rOk">✅ Confirmar pagamento</button>`);
+  $('rOk').onclick = () => {
+    const mes = $('rM').value; let v = $('rV').value.replace(/[^\d,.]/g, ''); if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); v = parseFloat(v) || 0;
+    if (!/^\d{4}-\d{2}$/.test(mes)) return toast('Escolha o mês');
+    const lista = (c.pagamentos || []).filter(x => x.mes !== mes).concat([{mes, valor: v, em: Date.now()}]).sort((a, b) => a.mes.localeCompare(b.mes));
+    const d = {pagamentos: lista}; if (c.status === 'bloqueado') { d.status = 'ativo'; d.pausadoEm = 0; }
+    if (c.avisoTipo === 'cobranca') { d.aviso = ''; d.avisoTipo = ''; }
+    fechar(); log(id, `marcou ${mesTxt(mes)} como pago (${fmt(v)})${c.status === 'bloqueado' ? ' e o app voltou' : ''}`);
+    upd(id, d, mesTxt(mes) + ' pago ✓');
+  };
+}
+function apagarPag(id, mes){
+  const c = cli(id);
+  confirmar('Apagar pagamento?', `O pagamento de <b>${mesTxt(mes)}</b> sai do histórico de <b>${esc(c.nome)}</b>.`, 'Apagar', () => { log(id, `apagou o pagamento de ${mesTxt(mes)}`); upd(id, {pagamentos: (c.pagamentos || []).filter(x => x.mes !== mes)}, 'Pagamento apagado'); });
+}
+function lembrete(id){
+  const c = cli(id), p = pagInfo(c);
+  const txt = p.prox ? (p.atraso > 0 ? `Sua mensalidade de ${fmt(c.valor)} venceu dia ${dataBR(p.prox).slice(0, 5)}. Para continuar usando, faça o pagamento e mande o comprovante no WhatsApp.` : `Sua mensalidade de ${fmt(c.valor)} vence dia ${dataBR(p.prox).slice(0, 5)}.`) : `Sua mensalidade vence dia ${c.vencimento || '__'}.`;
+  telaAviso('Lembrete para ' + esc(c.nome), {aviso: txt, avisoTipo: 'cobranca'}, ['cobranca'], d => FB.updateDoc(cliRef(id), d).then(() => { fechar(); log(id, 'mandou lembrete de vencimento'); toast('Lembrete enviado ✓'); }).catch(erro));
+}
+function pausar(id){
+  const c = cli(id);
+  confirmar('Pausar o app?', `<b>${esc(c.nome)}</b> vai continuar vendo os dados, mas <b>não vai conseguir mudar nada</b>. Aparece um aviso com o valor pendente${c.valor ? ` (${fmt(c.valor)})` : ''}. Volta quando você marcar <b>Recebi o pagamento</b>.`, 'Pausar', () => { log(id, 'pausou o app por falta de pagamento'); upd(id, {status: 'bloqueado', pausadoEm: Date.now(), ativadoEm: c.ativadoEm || Date.now()}, 'App pausado'); });
+}
+function liberar(id){ confirmar('Liberar sem pagamento?', `O app de <b>${esc(cli(id).nome)}</b> volta a funcionar, mas nenhum mês é marcado como pago.`, 'Liberar', () => { log(id, 'liberou o app sem registrar pagamento'); upd(id, {status: 'ativo', pausadoEm: 0}, 'App liberado'); }, false); }
+
+/* ---------- avisos ---------- */
+const NOMES_TIPO = {info: '📢 Informação', atualizacao: '✨ Atualização', cobranca: '💰 Cobrança'};
+const dataHoraTxt = t => new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'}) + ' às ' + new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+function textoAtualizacao(q){ return `O app vai ser atualizado em ${dataHoraTxt(q)}.`; }
+function telaAviso(titulo, atual, tipos, salvar){
+  let tipo = tipos.includes(atual.avisoTipo) ? atual.avisoTipo : tipos[0];
+  const q0 = atual.avisoQuando || (Date.now() + DIA), d0 = new Date(q0);
+  abrir(cab(titulo) + `<p class="sb" style="line-height:1.45;margin-top:0">Aparece numa faixa discreta no topo do app. O cliente pode fechar.</p>
+    ${tipos.length > 1 ? `<label>Tipo</label><div class="seg" style="margin:0" id="avTipos">${tipos.map(k => `<button data-t="${k}" class="${tipo === k ? 'on' : ''}">${NOMES_TIPO[k]}</button>`).join('')}</div>` : ''}
+    <div id="avTxtBox"><label>Mensagem</label><textarea id="avT" maxlength="200" placeholder="Escreva o aviso">${esc(atual.avisoTipo === 'atualizacao' ? '' : (atual.aviso || ''))}</textarea></div>
+    <div id="avAtuBox" style="display:none"><div class="row2"><div><label>Dia</label><input id="avD" type="date" value="${isoDia(q0)}"></div><div><label>Hora</label><input id="avH" type="time" value="${String(d0.getHours()).padStart(2, '0')}:${String(d0.getMinutes()).padStart(2, '0')}"></div></div>
+      <label>O que vai mudar (uma coisa por linha)</label><textarea id="avM" placeholder="Ex.: Novo botão Indique e ganhe">${esc((atual.avisoMuda || []).join('\n'))}</textarea>
+      <p class="sb" style="margin:6px 0 0">O aviso some sozinho 12 horas depois do horário.</p></div>
+    <div id="avPrev"></div>
+    <button class="btn p w" style="margin-top:14px" id="avOk">Publicar aviso</button>`);
+  const quando = () => { const v = $('avD').value, h = $('avH').value || '00:00'; if (!v) return 0; const [y, m, d] = v.split('-').map(Number), [hh, mm] = h.split(':').map(Number); return new Date(y, m - 1, d, hh, mm).getTime(); };
+  const dados = () => tipo === 'atualizacao'
+    ? {aviso: textoAtualizacao(quando() || Date.now()), avisoTipo: 'atualizacao', avisoQuando: quando(), avisoMuda: $('avM').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 10)}
+    : {aviso: $('avT').value.trim(), avisoTipo: tipo, avisoQuando: 0, avisoMuda: []};
+  const prev = () => {
+    $('avTxtBox').style.display = tipo === 'atualizacao' ? 'none' : ''; $('avAtuBox').style.display = tipo === 'atualizacao' ? '' : 'none';
+    const d = dados(); $('avPrev').innerHTML = d.aviso ? '<label>Como o cliente vai ver</label>' + prevAviso(d.aviso, d.avisoTipo, d) : '';
+  };
+  document.querySelectorAll('#avTipos button').forEach(b => b.onclick = () => { tipo = b.dataset.t; document.querySelectorAll('#avTipos button').forEach(x => x.classList.toggle('on', x === b)); prev(); });
+  ['avT', 'avD', 'avH', 'avM'].forEach(k => $(k).oninput = prev); prev();
+  $('avOk').onclick = () => { const d = dados(); if (d.avisoTipo === 'atualizacao' && !d.avisoQuando) return toast('Escolha o dia'); if (!d.aviso) return toast('Escreva o aviso'); salvar(d); };
+}
+function aviso(id){
+  const c = cli(id);
+  telaAviso('Aviso para ' + esc(c.nome), c, ['info', 'atualizacao'], d => FB.updateDoc(cliRef(id), d).then(() => { fechar(); log(id, 'mandou um aviso no app'); toast('Aviso enviado ✓'); }).catch(erro));
+}
+function tirarAviso(id){ upd(id, {aviso: '', avisoTipo: '', avisoQuando: 0, avisoMuda: []}, 'Aviso retirado'); }
+function avisoApp(appId){
+  const a = appDe(appId);
+  telaAviso('Aviso para todos · ' + esc(a.nome), a, ['info', 'atualizacao'], d => FB.updateDoc(FB.doc(FB.db, 'apps', appId), d).then(() => { fechar(); toast('Aviso enviado para todos ✓'); }).catch(erro));
+  if (a.aviso) $('avOk').insertAdjacentHTML('afterend', `<button class="btn d w" style="margin-top:8px" id="avDel">Tirar aviso de todos</button>`), $('avDel').onclick = () => FB.updateDoc(FB.doc(FB.db, 'apps', appId), {aviso: '', avisoTipo: '', avisoQuando: 0, avisoMuda: []}).then(() => { fechar(); toast('Aviso retirado'); }).catch(erro);
+}
+function editarLink(appId){
+  const a = appDe(appId);
+  abrir(cab('Link do app') + `<p class="sb" style="line-height:1.45;margin-top:0">Endereço que o cliente abre. Vai nas mensagens de acesso.</p>
+    <label>Nome do app (só você vê)</label><input id="eN" value="${esc(a.nome)}">
+    <label>Link</label><input id="eL" value="${esc(a.url)}" placeholder="https://gustavosolucoes.github.io/estoque/">
+    <button class="btn p w" style="margin-top:14px" id="eOk">Salvar</button>`);
+  $('eOk').onclick = () => {
+    let u = $('eL').value.trim(); if (u && !/^https?:\/\//.test(u)) u = 'https://' + u;
+    FB.updateDoc(FB.doc(FB.db, 'apps', appId), {nome: $('eN').value.trim() || a.nome, url: u}).then(() => { fechar(); toast('Link salvo ✓'); }).catch(erro);
+  };
+}
+
+/* ---------- WhatsApp (o número não fica salvo: você escolhe o contato) ---------- */
+const wa = txt => window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+function textoAcesso(c, senha){
+  const a = appDe(c.app), s = situ(c);
+  return `Olá! Seu acesso ao app está pronto 😊\n\n${a.url ? 'Link: ' + a.url + '\n' : ''}Usuário: ${c.usuario}\n${senha ? 'Senha: ' + senha + '\n' : ''}${s.k === 'teste' ? `\nVocê tem teste grátis até ${dataBR(c.fimTeste)}.\n` : ''}\n📲 Para ficar igual a um aplicativo: abra o link no Chrome, toque nos 3 pontinhos e em "Instalar app" (ou "Adicionar à tela inicial").\n\nQualquer dúvida, é só me chamar!\nGustavo Soluções`;
+}
+function mandarAcesso(id){
+  const c = cli(id);
+  abrir(cab('Mandar acesso') + `<p class="sb" style="line-height:1.45;margin-top:0">A senha não fica guardada. Se quiser mandar junto, digite aqui (ou deixe em branco). O WhatsApp abre e <b>você escolhe o contato</b>.</p>
+    <label>Senha do cliente (opcional)</label><input id="maS" placeholder="opcional" autocomplete="off"><button class="btn g w" style="margin-top:14px" id="maOk">📲 Abrir no WhatsApp</button>`);
+  $('maOk').onclick = () => { wa(textoAcesso(c, $('maS').value.trim())); fechar(); };
+}
+function msgPronta(id){
+  const c = cli(id), s = situ(c), p = pagInfo(c);
+  const msgs = [
+    ['Teste acabando', `Olá! Seu teste do app termina em ${s.f || 0} ${s.f === 1 ? 'dia' : 'dias'} (${dataBR(c.fimTeste)}). Gostou? Me chama que eu deixo a versão oficial liberada pra você 😊`],
+    ['Lembrete de pagamento', `Olá! Passando para lembrar que a mensalidade do app${c.valor ? ' (' + fmt(c.valor) + ')' : ''} vence dia ${p.prox ? dataBR(p.prox).slice(0, 5) : (c.vencimento || '__')}. Qualquer dúvida, estou à disposição!`],
+    ['Pagamento recebido', `Olá! Recebi seu pagamento${c.valor ? ' de ' + fmt(c.valor) : ''}. Obrigado! Seu app está liberado ✅`],
+    ['Versão oficial liberada', 'Olá! Sua versão oficial do app já está liberada ✅ Pode continuar usando normalmente, sem limite de dias. Obrigado pela confiança!'],
+    ['Atualização nova', 'Olá! O app vai receber uma atualização. Não precisa fazer nada: ela entra sozinha e seus dados continuam iguais 😉']
+  ];
+  abrir(cab('Mensagens prontas') + `<p class="sb" style="margin:0 0 4px">O WhatsApp abre e você escolhe o contato.</p>` + msgs.map((m, i) => `<div class="card pad" style="margin:8px 0"><div class="nm">${m[0]}</div><div class="sb" style="line-height:1.45;margin:4px 0 8px">${esc(m[1])}</div><button class="btn s g" data-i="${i}">Abrir no WhatsApp</button></div>`).join(''));
+  document.querySelectorAll('#modal [data-i]').forEach(b => b.onclick = () => { wa(msgs[b.dataset.i][1]); fechar(); });
+}
+
+/* ---------- nome e cobrança ---------- */
+function editarNome(id){
+  const c = cli(id);
+  abrir(cab('Editar nome') + `<label>Nome do cliente ou da loja</label><input id="dN" value="${esc(c.nome)}"><button class="btn p w" style="margin-top:14px" id="dOk">Salvar</button>`);
+  $('dOk').onclick = () => { const n = $('dN').value.trim(); if (!n) return toast('Digite o nome'); FB.updateDoc(cliRef(id), {nome: n}).then(() => { fechar(); log(id, 'mudou o nome para ' + n); toast('Salvo ✓'); }).catch(erro); };
+}
+function editarCobranca(id){
+  const c = cli(id), notas = (PRIV[id] && PRIV[id].notas) || '';
+  abrir(cab('Mensalidade') + `<p class="sb" style="line-height:1.45;margin-top:0">O cliente vê o valor e o vencimento em <b>Ajustes › Meu plano</b>. As anotações só você vê.</p>
+    <div class="row2"><div><label>Mensalidade (R$)</label><input id="cV" inputmode="decimal" value="${c.valor ? String(c.valor).replace('.', ',') : ''}" placeholder="0,00"></div><div><label>Vence todo dia</label><input id="cD" inputmode="numeric" value="${esc(c.vencimento || '')}" placeholder="10"></div></div>
+    <label>Anotações (só você vê)</label><textarea id="cN" placeholder="Ex.: pagou adiantado, combinou desconto…">${esc(notas)}</textarea><button class="btn p w" style="margin-top:14px" id="cOk">Salvar</button>`);
+  $('cOk').onclick = async () => {
+    let v = $('cV').value.replace(/[^\d,.]/g, ''); if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
+    const dia = parseInt($('cD').value) || '';
+    try {
+      await FB.updateDoc(cliRef(id), {valor: parseFloat(v) || 0, vencimento: dia && dia >= 1 && dia <= 31 ? String(dia) : ''});
+      await FB.setDoc(FB.doc(FB.db, 'privado', id), {notas: $('cN').value.trim()}, {merge: true});
+      fechar(); toast('Salvo ✓');
+    } catch(e) { erro(e); }
+  };
+}
+
+/* ---------- criar cliente / senha / encerrar ---------- */
+async function criarLogin(appId, usuario, senha){
+  const email = `${usuario}.${Math.random().toString(36).slice(2, 7)}@${appId}.${DOMINIO}`;
+  const cred = await FB.createUserWithEmailAndPassword(FB.auth2, email, senha);
+  const uid = cred.user.uid; await FB.signOut(FB.auth2);
+  return {email, uid};
+}
+function senhaUmaVez(titulo, c, senha, extra){
+  abrir(cab(titulo) + `<div class="ok-box">Usuário: <b>${esc(c.usuario)}</b><br>Senha: <b>${esc(senha)}</b>${extra || ''}</div>
+    <div style="background:var(--warn-bg);color:var(--warn);font-size:13px;border-radius:10px;padding:10px 12px;margin-top:10px;line-height:1.45">⚠️ Copie ou mande agora. <b>Depois de fechar, a senha não aparece mais</b> (não fica guardada).</div>
+    <div class="row2" style="margin-top:12px"><button class="btn" id="suCop">📋 Copiar</button><button class="btn g" id="suZap">📲 WhatsApp</button></div>
+    <button class="btn w" style="margin-top:10px" id="suFim">Fechar</button>`);
+  $('suCop').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(`Usuário: ${c.usuario}\nSenha: ${senha}`) : Promise.reject()).then(() => toast('Copiado')).catch(() => toast('Não consegui copiar'));
+  $('suZap').onclick = () => wa(textoAcesso(c, senha));
+  return $('suFim');
+}
+function novoCliente(){
+  const ops = APPS.map(a => `<option value="${esc(a.id)}" ${filtro === a.id ? 'selected' : ''}>${esc(a.nome)}</option>`).join('');
+  abrir(cab('Novo cliente') + `
+    <label>Nome do cliente ou da loja</label><input id="nN" placeholder="Ex.: Loja do João">
+    <label>App</label>${APPS.length ? `<select id="nA">${ops}</select>` : `<input id="nA" value="estoque">`}
+    <div class="row2"><div><label>Usuário</label><input id="nU" autocapitalize="none" placeholder="ex.: joao"></div><div><label>Senha</label><input id="nS" placeholder="ex.: Joao2026" autocomplete="off"></div></div>
+    <div class="row2"><div><label>Dias de teste</label><input id="nD" inputmode="numeric" value="7"></div><div></div></div>
+    <p class="sb" style="margin:8px 0 0">Senha: mínimo 6, com maiúscula e minúscula. Ela aparece só agora e não fica guardada.</p>
+    <div id="nMsg"></div>
+    <button class="btn p w" style="margin-top:16px" id="nOk">Criar cliente</button>`);
+  $('nOk').onclick = async () => {
+    const nome = $('nN').value.trim(), app = normUser($('nA').value), usuario = normUser($('nU').value), senha = $('nS').value.trim(), dias = Math.max(1, parseInt($('nD').value) || 7);
+    const m = t => { $('nMsg').innerHTML = `<div class="msg" style="margin-top:10px">${t}</div>`; };
+    if (!nome || !app || !usuario) return m('Preencha nome, app e usuário.');
+    if (!senhaForte(senha)) return m('A senha precisa ter pelo menos 6 caracteres, com uma letra maiúscula e uma minúscula. Ex.: Joao2026');
+    $('nOk').textContent = 'Criando…'; $('nOk').disabled = true;
+    try {
+      const uref = FB.doc(FB.db, 'usuarios', app + '_' + usuario);
+      if ((await FB.getDoc(uref)).exists()) { $('nOk').textContent = 'Criar cliente'; $('nOk').disabled = false; return m(`Já existe o usuário "${usuario}" nesse app. Escolha outro.`); }
+      const {email, uid} = await criarLogin(app, usuario, senha);
+      const cid = rid(), b = FB.writeBatch(FB.db), agora = Date.now();
+      const novo = {nome, app, usuario, codigo: novoCodigo(nome), indicacoes: [], pagamentos: [], status: 'teste', inicioTeste: agora, fimTeste: agora + dias * DIA, aviso: '', avisoTipo: '', criadoEm: agora};
+      b.set(FB.doc(FB.db, 'clientes', cid), novo);
+      b.set(uref, {email, cliente: cid});
+      b.set(FB.doc(FB.db, 'acessos', uid), {cliente: cid});
+      await b.commit();
+      log(cid, 'criou o cliente');
+      const fim = senhaUmaVez('Cliente criado ✓', {id: cid, ...novo}, senha, `<br>Teste: ${dias} dias (até ${dataBR(novo.fimTeste)})`);
+      fim.textContent = 'Abrir cadastro do cliente'; fim.onclick = () => { fechar(); abrirCli(cid); };
+    } catch(e) { erro(e); $('nOk').textContent = 'Criar cliente'; $('nOk').disabled = false; m('Não deu certo: ' + (e.code || 'erro')); }
+  };
+}
+async function acessosDe(cid){ const s = await FB.getDocs(FB.query(FB.collection(FB.db, 'acessos'), FB.where('cliente', '==', cid))); return s.docs.map(d => d.id); }
+function novaSenha(id){
+  const c = cli(id);
+  abrir(cab('Nova senha · ' + esc(c.nome)) + `<p class="sb" style="line-height:1.45;margin-top:0">O usuário continua <b style="color:var(--tx)">${esc(c.usuario)}</b>. A senha antiga para de funcionar e o app dele pede para entrar de novo. Os dados não mudam.</p>
+    <label>Senha nova</label><input id="sN" placeholder="ex.: Loja2026" autocomplete="off"><p class="sb" style="margin:6px 0 0">Mínimo 6, com maiúscula e minúscula. Aparece só uma vez e não fica guardada.</p><button class="btn p w" style="margin-top:14px" id="sOk">Trocar senha</button>`);
+  $('sOk').onclick = async () => {
+    const senha = $('sN').value.trim(); if (!senhaForte(senha)) return toast('Mínimo 6, com maiúscula e minúscula');
+    $('sOk').textContent = 'Trocando…'; $('sOk').disabled = true;
+    try {
+      const antigos = await acessosDe(id);
+      const {email, uid} = await criarLogin(c.app, c.usuario, senha);
+      const b = FB.writeBatch(FB.db);
+      antigos.forEach(a => b.delete(FB.doc(FB.db, 'acessos', a)));
+      b.set(FB.doc(FB.db, 'acessos', uid), {cliente: id});
+      b.set(FB.doc(FB.db, 'usuarios', c.app + '_' + c.usuario), {email, cliente: id});
+      b.update(cliRef(id), {senhaTrocadaEm: Date.now()});
+      await b.commit();
+      log(id, 'trocou a senha do cliente');
+      const fim = senhaUmaVez('Senha trocada ✓', c, senha); fim.onclick = fechar;
+    } catch(e) { erro(e); $('sOk').textContent = 'Trocar senha'; $('sOk').disabled = false; }
+  };
+}
+async function refsDoCliente(c){
+  let refs = [];
+  for (const n of (COLECOES[c.app] || COLECOES.estoque)) { const s = await FB.getDocs(FB.collection(FB.db, 'dados', c.id, n)); refs = refs.concat(s.docs.map(d => FB.doc(FB.db, 'dados', c.id, n, d.id))); }
+  return refs;
+}
+async function apagarEmLotes(refs){ for (let i = 0; i < refs.length; i += 400) { const b = FB.writeBatch(FB.db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); } }
+function encerrar(id){
+  const c = cli(id);
+  confirmar('Encerrar cliente?', `<b>${esc(c.nome)}</b> vai sair do painel, o login para de funcionar e <b>todos os dados dele são apagados da nuvem</b> (produtos, vendas, orçamentos, pagamentos e atividades).`, 'Continuar', async () => {
+    let refs; try { refs = await refsDoCliente(c); } catch(e) { return erro(e); }
+    confirmar('Última confirmação', `Vai apagar <b>${refs.length} ${refs.length === 1 ? 'registro' : 'registros'}</b> e remover <b>${esc(c.nome)}</b>. Não dá para desfazer.`, 'Encerrar e apagar tudo', async () => {
+      try {
+        await FB.updateDoc(cliRef(id), {status: 'bloqueado', pausadoEm: Date.now()});
+        const extra = [FB.doc(FB.db, 'dados', id, 'cfg', 'geral'), FB.doc(FB.db, 'privado', id), FB.doc(FB.db, 'trocas', id), FB.doc(FB.db, 'senhas', id)];
+        const at = await FB.getDocs(FB.query(FB.collection(FB.db, 'atividades'), FB.where('cliente', '==', id)));
+        await apagarEmLotes(refs.concat(extra, at.docs.map(d => FB.doc(FB.db, 'atividades', d.id))));
+        const antigos = await acessosDe(id), b = FB.writeBatch(FB.db);
+        antigos.forEach(a => b.delete(FB.doc(FB.db, 'acessos', a)));
+        b.delete(FB.doc(FB.db, 'usuarios', c.app + '_' + c.usuario));
+        b.delete(cliRef(id));
+        await b.commit(); aberto = null; USO = null; toast('Cliente encerrado e dados apagados');
+      } catch(e) { erro(e); }
+    });
   });
-  if (!linhas.length) y += hRow;
-  if (total != null) {
-    x.fillStyle = '#fbede6'; x.fillRect(0, y + 20, W, hTot - 20);
-    x.fillStyle = '#7a3016'; x.font = `700 52px ${F}`; x.textAlign = 'left'; x.fillText('Total', P, y + 108); x.textAlign = 'right'; x.fillText(total, W - P, y + 108);
-    y += hTot;
-  }
-  x.textAlign = 'center'; x.fillStyle = '#8a8984'; x.font = `400 32px ${F}`; x.fillText(rodape, W / 2, y + 78);
-  return c;
-}
-function mostrarImg(c, nomeArq){
-  ultimaImg = {c, nomeArq};
-  abrir(cab('Imagem pronta') + `<div class="prev"><img src="${c.toDataURL('image/png')}" alt="Imagem gerada"></div>
-    <div class="row2"><button class="btn" onclick="baixarImg()">⬇️ Baixar</button><button class="btn g" onclick="compartilharImg()">📤 Enviar</button></div>
-    <p class="sb" style="text-align:center;margin:10px 0 0">Em "Enviar", escolha o WhatsApp.</p>`);
-}
-function baixarImg(){ const a = document.createElement('a'); a.href = ultimaImg.c.toDataURL('image/png'); a.download = ultimaImg.nomeArq; a.click(); toast('Imagem salva'); }
-async function compartilharImg(){
-  try {
-    const blob = await new Promise(r => ultimaImg.c.toBlob(r, 'image/png'));
-    const file = new File([blob], ultimaImg.nomeArq, {type: 'image/png'});
-    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); return; }
-  } catch(e) { if (e && e.name === 'AbortError') return; }
-  baixarImg(); toast('Imagem salva. Agora é só anexar no WhatsApp');
-}
-function pedirTel(titulo, gerar){
-  abrir(cab(titulo) + `<label>Seu WhatsApp na imagem (opcional)</label><input id="pT" inputmode="tel" placeholder="(33) 99999-9999" value="${esc(TEL_IMG)}" autocomplete="off">
-    <div style="background:var(--blue-bg);color:var(--blue);font-size:12.5px;border-radius:10px;padding:9px 11px;line-height:1.4;margin-top:10px">🔒 Sai só nesta imagem. <b>Não fica salvo</b> no app nem na nuvem.</div>
-    <div class="row2" style="margin-top:12px"><button class="btn" id="pSem">Sem número</button><button class="btn p" id="pOk">🖼️ Gerar imagem</button></div>`);
-  $('pSem').onclick = () => { TEL_IMG = ''; fechar(); gerar(); };
-  $('pOk').onclick = () => { TEL_IMG = $('pT').value.trim().slice(0, 30); fechar(); gerar(); };
-}
-const linhasItens = it => it.map(i => ({esq: `${i.qtd}x ${i.nome}`, sub: `${fmt(i.preco)} cada`, dir: fmt(i.qtd * i.preco)}));
-function imgOrc(id){ pedirTel('Imagem do orçamento', () => imgOrc2(id)); }
-function imgOrc2(id){
-  const o = id ? D.orcamentos.find(x => x.id === id) : rasc;
-  if (!o.itens.length) return toast('Adicione pelo menos uma peça');
-  const c = arte({titulo: 'Orçamento', linha2: (o.cliente ? 'Para: ' + o.cliente + '  ·  ' : '') + hojeTxt(), linhas: linhasItens(o.itens), total: fmt(totItens(o.itens)), rodape: `Orçamento válido por ${D.cfg.validade} ${D.cfg.validade == 1 ? 'dia' : 'dias'}`});
-  mostrarImg(c, 'orcamento' + (o.cliente ? '-' + norm(o.cliente).replace(/\W+/g, '-') : '') + '.png');
-}
-function imgVenda(id){ pedirTel('Imagem do recibo', () => imgVenda2(id)); }
-function imgVenda2(id){
-  const v = D.vendas.find(x => x.id === id);
-  const c = arte({titulo: 'Recibo de compra', linha2: (v.cliente ? 'Cliente: ' + v.cliente + '  ·  ' : '') + new Date(v.data).toLocaleDateString('pt-BR'), linhas: linhasItens(v.itens), total: fmt(totItens(v.itens)), rodape: 'Obrigado pela preferência!'});
-  mostrarImg(c, 'recibo.png');
-}
-function imgLista(){ pedirTel('Imagem da lista de preços', imgLista2); }
-function imgLista2(){
-  const l = D.produtos.filter(p => p.qtd > 0).sort((a, b) => a.nome.localeCompare(b.nome));
-  if (!l.length) return toast('Nada no estoque ainda');
-  const c = arte({titulo: 'Lista de preços', linha2: 'Produtos disponíveis  ·  ' + hojeTxt(), linhas: l.map(p => ({esq: p.nome, sub: 'por ' + p.un, dir: fmt(p.preco)})), total: null, rodape: TEL_IMG ? 'Peça pelo WhatsApp: ' + TEL_IMG : 'Preços sujeitos a alteração'});
-  mostrarImg(c, 'lista-de-precos.png');
 }
 
-/* ---------- início ---------- */
+/* ---------- senha forte ---------- */
+const senhaForte = a => a.length >= 6 && /[A-Z]/.test(a) && /[a-z]/.test(a);
+const dataHora = t => new Date(t).toLocaleDateString('pt-BR') + ' às ' + new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+
+/* ---------- apagar dados de exemplo ---------- */
+function apagarDados(id){
+  const c = cli(id), cols = COLECOES[c.app] || COLECOES.estoque;
+  confirmar('Apagar dados do app?', `Vai apagar <b>todos os produtos, vendas e orçamentos</b> de <b>${esc(c.nome)}</b>. O login e o nome da loja continuam.`, 'Continuar', async () => {
+    let docs = [];
+    try { for (const n of cols) { const s = await FB.getDocs(FB.collection(FB.db, 'dados', id, n)); docs = docs.concat(s.docs.map(d => FB.doc(FB.db, 'dados', id, n, d.id))); } } catch(e) { return erro(e); }
+    confirmar('Última confirmação', `Vai apagar <b>${docs.length} ${docs.length === 1 ? 'registro' : 'registros'}</b>. Não dá para desfazer.`, 'Apagar tudo', async () => {
+      try { for (let i = 0; i < docs.length; i += 400) { const b = FB.writeBatch(FB.db); docs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); } log(id, 'apagou os dados de exemplo'); USO = null; toast('Dados apagados ✓'); } catch(e) { erro(e); }
+    });
+  });
+}
+
+/* ---------- INDICAÇÕES (servem para todos os apps) ---------- */
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const limpaCod = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const codigosGerando = {};
+function novoCodigo(nome){
+  const usados = new Set(CLIS.map(c => limpaCod(c.codigo)).concat(Object.values(codigosGerando).map(limpaCod)));
+  const pre = (norm(nome).toUpperCase().replace(/[^A-Z]/g, '') + 'XXX').slice(0, 3);
+  for (let t = 0; t < 500; t++) {
+    let suf = ''; for (let i = 0; i < 3; i++) suf += LETRAS[Math.floor(Math.random() * LETRAS.length)];
+    const cod = pre + '-' + suf;
+    if (!usados.has(limpaCod(cod))) return cod;
+  }
+  return pre + '-' + Date.now().toString(36).toUpperCase().slice(-5);
+}
+function gerarCodigosFaltando(){
+  CLIS.filter(c => !c.codigo && !codigosGerando[c.id]).forEach(c => {
+    const cod = novoCodigo(c.nome); codigosGerando[c.id] = cod;
+    FB.updateDoc(cliRef(c.id), {codigo: cod}).catch(e => { console.error(e); delete codigosGerando[c.id]; });
+  });
+}
+const ST_IND = {teste: ['Em teste', 'warn'], fechou: ['Fechou', 'blue'], naofechou: ['Não fechou', 'err'], desconto: ['Desconto dado', 'ok']};
+const todasInd = () => CLIS.flatMap(c => (c.indicacoes || []).map(i => ({...i, cid: c.id, cnome: c.nome, ccod: c.codigo, capp: c.app})));
+const contaInd = st => todasInd().filter(i => i.status === st).length;
+function irIndicacoes(){ telaAtual = 'indicacoes'; aberto = null; achado = null; render(); window.scrollTo(0, 0); }
+function sairIndicacoes(){ telaAtual = 'inicio'; render(); window.scrollTo(0, 0); }
+function telaIndicacoes(){
+  const todas = todasInd().sort((a, b) => (b.data || 0) - (a.data || 0));
+  const lista = todas.filter(i => filtroInd === 'todas' || i.status === filtroInd);
+  const chips = [['todas', `Todas (${todas.length})`]].concat(Object.entries(ST_IND).map(([k, v]) => [k, v[0]]))
+    .map(([k, n]) => `<button class="chip ${filtroInd === k ? 'on' : ''}" onclick="filtroInd='${k}';render()">${n}</button>`).join('');
+  const ac = achado ? cli(achado) : null;
+  return topo() + `<div class="wrap">
+    ${LARGO() ? '' : '<button class="btn s" onclick="sairIndicacoes()" style="margin-bottom:12px">← Voltar</button>'}
+    <div class="row" style="gap:8px;margin-bottom:2px"><div class="tt" style="font-size:21px">🎁 Indicações</div><span class="sb">vale para todos os apps</span></div>
+    <div class="${LARGO() ? 'g2i' : ''}"><div>
+    <div class="secao">Registrar indicação</div>
+    <div class="card pad"><label style="margin-top:0">Código que o amigo falou</label>
+      <div class="row"><input id="iCod" placeholder="Ex.: MAT-7K2" autocapitalize="characters" autocomplete="off" style="letter-spacing:.08em;font-weight:600;text-transform:uppercase" onkeydown="if(event.key==='Enter')buscarCodigo()"><button class="btn" onclick="buscarCodigo()">Buscar</button></div>
+      <div id="iRes">${ac ? `<div class="ok-box" style="margin-top:10px">✅ Código de <b>${esc(ac.nome)}</b><br><span class="sb" style="color:inherit">App: ${esc(nomeApp(ac.app))} · já tem ${(ac.indicacoes || []).length} ${(ac.indicacoes || []).length === 1 ? 'indicação' : 'indicações'}</span></div>
+        <button class="btn p w" style="margin-top:10px" onclick="registrarInd('${ac.id}')">Registrar como Indicação nº ${proxN(ac)}</button>` : ''}</div>
+      <p class="sb" style="line-height:1.4;margin:8px 0 0">Não guarda nome nem telefone do amigo. Depois cadastre ele normalmente em "+ Novo cliente".</p></div>
+    <div class="secao">Valor do desconto</div>
+    <div class="card pad"><label style="margin-top:0">Desconto por indicação que contratar (R$)</label>
+      <div class="row"><input id="iVal" inputmode="decimal" value="${String(VALOR_IND).replace('.', ',')}"><button class="btn p" onclick="salvarValorInd()">Salvar</button></div>
+      <p class="sb" style="margin:8px 0 0">Todos os apps mostram sempre o valor atual.</p></div>
+    </div><div>
+    <div class="secao">Andamento das indicações</div>
+    <div class="chips">${chips}</div>
+    <div class="card">${lista.length ? lista.map(i => { const [t, cor] = ST_IND[i.status] || ST_IND.teste; return `<div class="pad" style="border-bottom:1px solid var(--bd)">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><div class="nm">${esc(i.cnome)} · Indicação nº ${i.n}</div><div class="sb">${esc(i.ccod || '')} · ${esc(nomeApp(i.capp))} · ${dataBR(i.data)}</div></div><span class="pill" style="background:var(--${cor}-bg);color:var(--${cor})">${i.status === 'fechou' ? 'Fechou · dar ' + fmt(VALOR_IND) : t}</span></div>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${Object.entries(ST_IND).map(([k, v]) => `<button class="btn s" style="${i.status === k ? 'background:var(--pri-bg);border-color:var(--pri);color:var(--pri)' : ''}" onclick="mudarInd('${i.cid}',${i.n},'${k}')">${v[0]}</button>`).join('')}<button class="mini" style="margin-left:auto" onclick="apagarInd('${i.cid}',${i.n})">Apagar</button></div></div>`; }).join('') : '<div class="vazio">Nenhuma indicação aqui.</div>'}</div>
+    <p class="sb" style="line-height:1.4">O cliente vê o andamento no app dele, em Ajustes › Indique e ganhe.</p>
+  </div></div></div>`;
+}
+const proxN = c => (c.indicacoes || []).reduce((m, i) => Math.max(m, i.n || 0), 0) + 1;
+function buscarCodigo(){
+  const t = limpaCod($('iCod').value); if (!t) return toast('Digite o código');
+  const c = CLIS.find(x => limpaCod(x.codigo) === t);
+  if (!c) { achado = null; $('iRes').innerHTML = '<div class="msg" style="margin-top:10px">Código não encontrado. Confira as letras com o amigo.</div>'; return; }
+  achado = c.id; render();
+}
+function registrarInd(id){
+  const c = cli(id), n = proxN(c);
+  confirmar('Registrar indicação?', `Fica como <b>Indicação nº ${n}</b> de <b>${esc(c.nome)}</b>, com andamento <b>Em teste</b>.`, 'Registrar', () => {
+    FB.updateDoc(cliRef(id), {indicacoes: (c.indicacoes || []).concat([{n, data: Date.now(), status: 'teste'}])}).then(() => { achado = null; render(); toast('Indicação registrada ✓'); }).catch(erro);
+  }, false);
+}
+function mudarInd(id, n, st){
+  const c = cli(id);
+  FB.updateDoc(cliRef(id), {indicacoes: (c.indicacoes || []).map(i => i.n === n ? {...i, status: st} : i)}).then(() => toast('Andamento: ' + ST_IND[st][0])).catch(erro);
+}
+function apagarInd(id, n){
+  const c = cli(id);
+  confirmar('Apagar indicação?', `A <b>Indicação nº ${n}</b> de <b>${esc(c.nome)}</b> some do painel e do app dele.`, 'Apagar', () => {
+    FB.updateDoc(cliRef(id), {indicacoes: (c.indicacoes || []).filter(i => i.n !== n)}).then(() => toast('Indicação apagada')).catch(erro);
+  });
+}
+function salvarValorInd(){
+  let v = $('iVal').value.replace(/[^\d,.]/g, ''); if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
+  v = parseFloat(v); if (!(v > 0)) return toast('Digite um valor');
+  FB.setDoc(FB.doc(FB.db, 'config', 'indicacao'), {valor: Math.round(v * 100) / 100}).then(() => toast('Desconto salvo ✓')).catch(erro);
+}
+
 window.addEventListener('fb-pronto', () => {
-  FB.setDoc(FB.doc(FB.db, 'apps', APP_ID), {nome: APP_NOME, url: location.origin + location.pathname, criadoEm: Date.now()}).catch(() => {});
-  FB.onAuthStateChanged(FB.auth, quandoLogado);
+  FB.onAuthStateChanged(FB.auth, u => {
+    if (!u) { unsubs.forEach(x => x()); unsubs = []; return telaLogin(); }
+    if (u.email !== ADMIN) { msgLogin = 'Esse login não é de dono.'; return FB.signOut(FB.auth); }
+    $('app').innerHTML = '<div class="carregando">Carregando…</div>'; iniciar();
+  });
 });
-setTimeout(() => { if (!window.FB) $('app').innerHTML = '<div class="carregando" style="flex-direction:column;text-align:center;padding:30px">Não consegui carregar.<br>Confira a internet e abra de novo.</div>'; }, 15000);
+// Atualização automática: quando sai versão nova no GitHub, recarrega sozinho (sem atrapalhar quem está digitando).
+async function versaoNova(){ try { const r = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'}); const t = await r.text(); const m = t.match(/const VERSAO = '([^']+)'/); return m && m[1] !== VERSAO; } catch(e) { return false; } }
+let ultimaChecagem = Date.now();
+async function checarVersao(){ if (Date.now() - ultimaChecagem < 30 * 60000) return; ultimaChecagem = Date.now(); if (await versaoNova() && !$('modal').innerHTML && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) location.reload(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checarVersao(); });
+setInterval(checarVersao, 5 * 60000);
+setInterval(() => { if (window.FB && FB.auth.currentUser && !$('modal').innerHTML && !(document.activeElement && document.activeElement.tagName === 'INPUT')) render(); }, 60000);
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, serverTimestamp, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, getCountFromServer, collection, onSnapshot, writeBatch, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const firebaseConfig = {
   apiKey: "AIzaSyDV4fZ-mUTe8uCW4ij7lGiUzQ7ICd7ON3I",
   authDomain: "gustavosolucao-ef785.firebaseapp.com",
@@ -1016,11 +848,10 @@ const firebaseConfig = {
   messagingSenderId: "1096738351960",
   appId: "1:1096738351960:web:62de124a3072bd19ef532d"
 };
-const app = initializeApp(firebaseConfig, 'app-estoque');
-let db;
-try { db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})}); }
-catch(e) { db = initializeFirestore(app, {}); }
-window.FB = {app, auth: getAuth(app), db, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, serverTimestamp, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, query, where, getDocs};
+const app = initializeApp(firebaseConfig);
+const app2 = initializeApp(firebaseConfig, 'criador');
+window.FB = {auth: getAuth(app), auth2: initializeAuth(app2, {persistence: inMemoryPersistence}), db: getFirestore(app),
+  onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, getCountFromServer, collection, onSnapshot, writeBatch, query, where};
 window.dispatchEvent(new Event('fb-pronto'));
 </script>
 </body>
