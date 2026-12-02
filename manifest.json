@@ -1,12 +1,12 @@
 {
- "name": "Painel Gustavo Soluções",
- "short_name": "Painel GS",
- "description": "Controle dos clientes da Gustavo Soluções",
+ "name": "Meu Estoque",
+ "short_name": "Meu Estoque",
+ "description": "Controle de estoque, vendas e orçamentos",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#151514",
- "theme_color": "#151514",
+ "background_color": "#f5f4f0",
+ "theme_color": "#f5f4f0",
  "lang": "pt-BR",
  "icons": [
   {
@@ -28,5 +28,5 @@
    "purpose": "maskable"
   }
  ],
- "id": "/painel/"
+ "id": "/estoque/"
 }
