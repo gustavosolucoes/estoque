@@ -127,6 +127,10 @@ body.largo .wrap{padding:18px 22px}
 .tab tr:last-child td{border-bottom:none}
 .tab tr:hover td{background:var(--bg)}
 .estreito{max-width:780px;margin:0 auto}
+#cartaoPausa{position:fixed;left:12px;right:12px;bottom:76px;z-index:15;background:var(--card);border:1px solid var(--err);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:520px;margin:0 auto}
+body.largo #cartaoPausa{bottom:20px;left:auto;right:20px;width:420px}
+body.pausado #app{padding-bottom:230px}
+body.pausado [onclick^="venderModal"],body.pausado [onclick^="entradaModal"],body.pausado [onclick^="virouVenda"],body.pausado [onclick^="produtoModal"],body.pausado [onclick^="salvarOrc"],body.pausado [onclick^="salvarLoja"],body.pausado [onclick^="salvarEntrada"],body.pausado [onclick^="editOrc"],body.pausado [onclick^="delOrc"],body.pausado [onclick^="cancelarVenda"],body.pausado [onclick^="apagarProd"],body.pausado [onclick^="apagarOrc"],body.pausado [onclick^="abrirOrc"],body.pausado [onclick^="limparOrc"]{opacity:.4}
 </style>
 <style>.senha{position:relative}.senha input{padding-right:46px}.senha .olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--tx2);width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px}.senha .olho svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
 </head>
@@ -159,12 +163,14 @@ const DOMINIO = 'gustavosolucoes.com';
 const MARCA = 'Gustavo Soluções';
 const WHATS = '5533998064695';
 const WHATS_TXT = '(33) 99806-4695';
+const VERSAO = '7';
 const APP_DESC = 'App de estoque, vendas e orçamento no celular e no computador.';
 
 const DIA = 86400000;
 let D = {produtos:[], vendas:[], orcamentos:[], cfg:null};
 let APPDOC = null, USER = null, CID = null, CLI = null, pronto = false, dadosOn = false, unsubs = [], carregados = {}, seedFeito = false, msgLogin = '';
-let VALOR_IND = 10, subAj = '', TEL_IMG = '';
+let VALOR_IND = 10, subAj = '', TEL_IMG = '', ANT = [], antCarregadas = false, TROCA_EM = 0;
+const CORTE = Date.now() - 365 * 86400000;
 let aba = 'estoque', subOrc = 'novo', filtroV = 'mes', buscaE = '', buscaP = '', rasc = null, tourPasso = -1, ultimaImg = null;
 
 const $ = id => document.getElementById(id);
@@ -189,10 +195,11 @@ aplicarTema();
 /* ---------- Firebase: gravar ---------- */
 function erroSalvar(e){ console.error(e); toast('Não consegui salvar. Confira a internet.'); }
 const dref = (n, id) => FB.doc(FB.db, 'dados', CID, n, id);
-function put(n, o){ const {id, ...r} = o; FB.setDoc(dref(n, id), JSON.parse(JSON.stringify(r))).catch(erroSalvar); }
-function del(n, id){ FB.deleteDoc(dref(n, id)).catch(erroSalvar); }
-function putCfg(){ FB.setDoc(dref('cfg', 'geral'), D.cfg).catch(erroSalvar); }
+function put(n, o){ if (pausadoAgora()) return; const {id, ...r} = o; FB.setDoc(dref(n, id), JSON.parse(JSON.stringify(r))).catch(erroSalvar); }
+function del(n, id){ if (pausadoAgora()) return; FB.deleteDoc(dref(n, id)).catch(erroSalvar); }
+function putCfg(){ if (pausadoAgora()) return; FB.setDoc(dref('cfg', 'geral'), D.cfg).catch(erroSalvar); }
 async function emLote(ops){
+  if (pausadoAgora()) { toast('App pausado: só dá para ver.'); return; }
   for (let i = 0; i < ops.length; i += 400) {
     const b = FB.writeBatch(FB.db);
     ops.slice(i, i + 400).forEach(([tipo, n, id, dados]) => tipo === 'set' ? b.set(dref(n, id), JSON.parse(JSON.stringify(dados))) : b.delete(dref(n, id)));
@@ -221,7 +228,7 @@ function exemplo(){
 function statusCli(){
   if (!CLI) return {ok:false};
   if (CLI.status === 'ativo') return {ok:true, liberado:true};
-  if (CLI.status === 'bloqueado') return {ok:false, bloq:true};
+  if (CLI.status === 'bloqueado') return {ok:true, liberado:true, pausado:true};
   const f = Math.ceil(((CLI.fimTeste || 0) - Date.now()) / DIA);
   return {ok: f > 0, faltam: f};
 }
@@ -274,14 +281,17 @@ function tirarNav(){ document.querySelector('nav')?.remove(); $('tourBox').inner
 function sair(){ pararDados(); FB.signOut(FB.auth); }
 
 /* ---------- ligar no Firebase ---------- */
-function pararDados(){ unsubs.forEach(u => { try { u(); } catch(e) {} }); unsubs = []; dadosOn = false; pronto = false; carregados = {}; }
+function pararDados(){ unsubs.forEach(u => { try { u(); } catch(e) {} }); unsubs = []; ANT = []; antCarregadas = false; dadosOn = false; pronto = false; carregados = {}; }
 function iniciarDados(){
   if (dadosOn) return; dadosOn = true; carregados = {};
-  const marca = n => { carregados[n] = true; if (['produtos','vendas','orcamentos','cfg'].every(k => carregados[k]) && D.cfg) { const primeiro = !pronto; pronto = true; agendar(); if (primeiro && !D.cfg.tourVisto) setTimeout(iniciarTour, 400); } };
+  const marca = n => { carregados[n] = true; if (['produtos','vendas','orcamentos','cfg'].every(k => carregados[k]) && D.cfg) { const primeiro = !pronto; pronto = true; agendar(); if (primeiro) logUso('uso'); if (primeiro && !D.cfg.tourVisto) setTimeout(iniciarTour, 400); } };
   const falhou = e => { console.error(e); dadosOn = false; };
   ['produtos','vendas','orcamentos'].forEach(n => {
-    unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'dados', CID, n), s => { D[n] = s.docs.map(d => ({id: d.id, ...d.data()})); marca(n); if (pronto) agendar(); }, falhou));
+    // Vendas: carrega só os últimos 12 meses (gasta menos da nuvem). As mais antigas ficam guardadas e abrem no botão.
+    const ref = n === 'vendas' ? FB.query(FB.collection(FB.db, 'dados', CID, n), FB.where('data', '>=', CORTE)) : FB.collection(FB.db, 'dados', CID, n);
+    unsubs.push(FB.onSnapshot(ref, s => { D[n] = s.docs.map(d => ({id: d.id, ...d.data()})); if (n === 'vendas') D.vendas = D.vendas.concat(ANT); marca(n); if (pronto) agendar(); }, falhou));
   });
+  unsubs.push(FB.onSnapshot(FB.doc(FB.db, 'trocas', CID), s => { const e = s.exists() ? s.data().em : null; TROCA_EM = e && e.toMillis ? e.toMillis() : (typeof e === 'number' ? e : 0); if (pronto) agendar(); }, () => {}));
   unsubs.push(FB.onSnapshot(dref('cfg', 'geral'), {includeMetadataChanges: true}, async s => {
     if (s.exists()) { D.cfg = s.data(); if ('tel' in D.cfg && !s.metadata.fromCache) { delete D.cfg.tel; putCfg(); } marca('cfg'); if (pronto) agendar(); return; }
     if (s.metadata.fromCache || seedFeito) return;
@@ -315,12 +325,17 @@ function quandoLogado(user){
 }
 function conferir(){
   const st = statusCli();
-  if (st.bloq) { msgLogin = 'Acesso bloqueado. Fale com a ' + MARCA + '.'; return sair(); }
   if (!st.ok) { pararDados(); return telaTrava(); }
   if (!dadosOn) iniciarDados();
   if (pronto) agendar();
 }
 setInterval(() => { if (CLI) conferir(); }, 60000);
+// Atualização automática: quando sai versão nova no GitHub, recarrega sozinho (sem atrapalhar quem está digitando).
+async function versaoNova(){ try { const r = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'}); const t = await r.text(); const m = t.match(/const VERSAO = '([^']+)'/); return m && m[1] !== VERSAO; } catch(e) { return false; } }
+let ultimaChecagem = Date.now();
+async function checarVersao(){ if (Date.now() - ultimaChecagem < 30 * 60000) return; ultimaChecagem = Date.now(); if (await versaoNova() && !$('modal').innerHTML && !rasc?.itens?.length && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) location.reload(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checarVersao(); });
+setInterval(checarVersao, 5 * 60000);
 
 /* ---------- render ---------- */
 let tAg;
@@ -349,7 +364,9 @@ function render(){
   if (!pronto) return;
   let ban = '';
   if (!st.liberado) ban = `<div class="banner">⏳ Teste grátis: ${st.faltam === 1 ? 'último dia' : 'faltam ' + st.faltam + ' dias'}</div>`;
-  ban += faixaAviso(APPDOC && APPDOC.aviso, APPDOC && APPDOC.avisoTipo) + faixaAviso(CLI.aviso, CLI.avisoTipo);
+  if (st.pausado) ban = `<div class="banner" style="background:var(--err-bg);color:var(--err)">⏸️ Só visualização até o pagamento</div>`;
+  ban += faixaAviso(APPDOC) + faixaAviso(CLI) + faixaSenha();
+  document.body.classList.toggle('pausado', !!st.pausado);
   const corpo = {estoque: telaEstoque, vendas: telaVendas, orcamento: telaOrc, produtos: telaProdutos, ajustes: telaAjustes}[aba]();
   const L = largo(); document.body.classList.toggle('largo', L);
   if (L) $('app').innerHTML = ban + `<header class="topd"><img src="icon-192.png" alt=""><div style="min-width:150px"><div class="nm">${esc(D.cfg.loja)}</div><div class="loja">${TITULO[aba]}</div></div>
@@ -359,19 +376,54 @@ function render(){
   let nav = document.querySelector('nav');
   if (!nav) { nav = document.createElement('nav'); document.body.appendChild(nav); }
   nav.innerHTML = '<div class="in">' + ABAS.map(([k, n]) => `<button class="${aba === k ? 'on' : ''}" onclick="irAba('${k}')">${IC[k]}${n}</button>`).join('') + '</div>';
+  let cp = $('cartaoPausa');
+  if (st.pausado) { if (!cp) { cp = document.createElement('div'); cp.id = 'cartaoPausa'; document.body.appendChild(cp); } cp.innerHTML = cartaoPausa(); } else if (cp) cp.remove();
   if (aba === 'orcamento' && subOrc === 'novo') ligarAuto('orcBusca', 'orcSug', p => addOrc(p), {novo: nome => produtoModal(null, nome, p => addOrc(p))});
 }
 const AV_TIPO = {info: ['📢', 'var(--blue-bg)', 'var(--blue)'], atualizacao: ['✨', 'var(--ok-bg)', 'var(--ok)'], cobranca: ['💰', 'var(--warn-bg)', 'var(--warn)']};
 const hashTxt = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) | 0; return 'gs_av_' + h; };
 function avisoFechado(t){ try { return localStorage.getItem(hashTxt(t)) === '1'; } catch(e) { return false; } }
 function fecharAviso(t){ try { localStorage.setItem(hashTxt(t), '1'); } catch(e) {} render(); }
-function faixaAviso(txt, tipo){
-  if (!txt || avisoFechado(txt)) return '';
+function faixaAviso(o){
+  if (!o || !o.aviso) return '';
+  const txt = o.aviso, tipo = o.avisoTipo;
+  if (tipo === 'atualizacao' && o.avisoQuando && Date.now() > o.avisoQuando + 12 * 3600000) return '';
+  if (avisoFechado(txt)) return '';
   const [ic, bg, cor] = AV_TIPO[tipo] || AV_TIPO.info;
-  const atu = tipo === 'atualizacao' ? `<button class="btn s" style="background:${cor};border-color:${cor};color:#fff;padding:4px 10px" onclick="atualizarApp()">Atualizar</button>` : '';
-  return `<div style="background:${bg};color:${cor};font-size:13px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:8px;line-height:1.4"><span style="flex:1">${ic} ${esc(txt)}</span>${atu}<button class="mini" style="color:${cor};padding:2px 6px;font-size:16px" onclick="fecharAviso(${esc(JSON.stringify(txt))})" aria-label="Fechar aviso">×</button></div>`;
+  const ver = tipo === 'atualizacao' && o.avisoMuda && o.avisoMuda.length ? ` <u style="cursor:pointer" onclick="verMudancas(${esc(JSON.stringify({q: o.avisoQuando || 0, m: o.avisoMuda}))})">Ver o que muda</u>` : '';
+  return `<div style="background:${bg};color:${cor};font-size:13px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:8px;line-height:1.4"><span style="flex:1">${ic} ${esc(txt)}${ver}</span><button class="mini" style="color:${cor};padding:2px 6px;font-size:16px" onclick="fecharAviso(${esc(JSON.stringify(txt))})" aria-label="Fechar aviso">×</button></div>`;
 }
-async function atualizarApp(){
+function verMudancas(o){
+  const q = o.q ? new Date(o.q) : null;
+  abrir(cab('✨ Atualização do app') + `<p class="sb" style="margin:4px 0 10px;line-height:1.45">${q ? `Dia <b style="color:var(--tx)">${q.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'})} às ${q.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</b>. ` : ''}Não precisa fazer nada: o app atualiza sozinho e seus dados continuam iguais.</p>
+    <div class="card pad" style="margin:0"><div class="nm" style="margin-bottom:4px">O que muda</div>${o.m.map(x => `<div style="padding:5px 0;font-size:14px">✅ ${esc(x)}</div>`).join('')}</div>
+    <button class="btn p w" style="margin-top:12px" onclick="fechar()">Entendi</button>`);
+}
+function faixaSenha(){
+  const t = Math.max(TROCA_EM || 0, (CLI && CLI.senhaTrocadaEm) || 0); if (!t || !CID) return '';
+  let visto = null; try { visto = localStorage.getItem('gs_senha_' + CID); } catch(e) {}
+  if (visto === null) { if (Date.now() - t > 86400000) { try { localStorage.setItem('gs_senha_' + CID, String(t)); } catch(e) {} return ''; } visto = 0; }
+  if (Number(visto) >= t) return '';
+  const d = new Date(t);
+  return `<div style="background:var(--blue-bg);color:var(--blue);font-size:13px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:8px;line-height:1.4"><span style="flex:1">🔒 Sua senha foi trocada em ${d.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'})} às ${d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}. Se não foi você, fale com o suporte.</span><button class="mini" style="color:var(--blue);padding:2px 8px" onclick="senhaVista(${t})">Ok</button></div>`;
+}
+function senhaVista(t){ try { localStorage.setItem('gs_senha_' + CID, String(t)); } catch(e) {} render(); }
+function cartaoPausa(){
+  const v = CLI && CLI.valor ? fmt(CLI.valor) : '';
+  const msg = encodeURIComponent(`Olá Gustavo! Segue o comprovante da mensalidade do app${v ? ' (' + v + ')' : ''} - ${D.cfg ? D.cfg.loja : ''}.`);
+  return `<div class="row" style="gap:8px;align-items:flex-start"><span style="font-size:20px">⏸️</span><div style="flex:1"><b style="font-size:14.5px">Mensalidade vencida${v ? ' · ' + v : ''}</b>
+    <div class="sb" style="line-height:1.45;font-size:13px;margin-top:3px">Seus dados estão guardados. Para voltar a usar, faça o pagamento e mande o comprovante no WhatsApp. O acesso volta assim que for confirmado.</div>
+    <a class="btn g s" style="display:inline-block;margin-top:8px;text-decoration:none" href="https://wa.me/${WHATS}?text=${msg}" target="_blank" rel="noopener">📤 Mandar comprovante</a></div></div>`;
+}
+// App pausado: pode ver tudo, mas não muda nada.
+const BLOQ_PAUSA = /^\s*(venderModal|entradaModal|virouVenda|produtoModal|salvarOrc|salvarLoja|salvarEntrada|editOrc|delOrc|confVenda|cancelarVenda|apagarProd|apagarOrc|abrirOrc|limparOrc|\$\('fRest'\))/;
+document.addEventListener('click', e => {
+  if (!document.body.classList.contains('pausado')) return;
+  const el = e.target.closest && e.target.closest('[onclick]'); if (!el) return;
+  if (BLOQ_PAUSA.test(el.getAttribute('onclick') || '')) { e.stopPropagation(); e.preventDefault(); toast('App pausado: só dá para ver. Mande o comprovante para voltar.'); }
+}, true);
+const pausadoAgora = () => document.body.classList.contains('pausado');
+async function atualizarAppAntigo(){
   try { const r = await navigator.serviceWorker?.getRegistrations(); if (r) await Promise.all(r.map(x => x.update())); const k = await caches?.keys(); if (k) await Promise.all(k.map(x => caches.delete(x))); } catch(e) {}
   location.reload();
 }
@@ -522,13 +574,29 @@ function telaVendas(){
       <div class="sb">${dataTxt(v.data)}${v.cliente ? ' · ' + esc(v.cliente) : ''}</div>
       <div class="row" style="margin-top:6px"><button class="mini" style="padding-left:0" onclick="imgVenda('${v.id}')">🧾 Recibo</button><button class="mini" onclick="cancelarVenda('${v.id}')">Cancelar</button></div></div>
       <div style="text-align:right;white-space:nowrap"><div class="nm">${fmt(t)}</div><div class="sb ok">+${fmt(lu)}</div></div></div>`;
-  }).join('') : '<div class="vazio">Nenhuma venda neste período.</div>'}</div>`;
+  }).join('') : '<div class="vazio">Nenhuma venda neste período.</div>'}</div>
+  ${filtroV === 'tudo' && !antCarregadas ? `<p class="sb" style="text-align:center;line-height:1.45">O app mostra as vendas dos últimos 12 meses.<br><button class="mini" style="color:var(--pri)" onclick="verAntigas()">Ver vendas mais antigas</button></p>` : ''}`;
+}
+async function carregarAntigas(){
+  if (antCarregadas) return;
+  const s = await FB.getDocs(FB.query(FB.collection(FB.db, 'dados', CID, 'vendas'), FB.where('data', '<', CORTE)));
+  ANT = s.docs.map(d => ({id: d.id, ...d.data()})); antCarregadas = true;
+  const ids = new Set(D.vendas.map(v => v.id)); D.vendas = D.vendas.concat(ANT.filter(v => !ids.has(v.id)));
+}
+async function verAntigas(){ try { await carregarAntigas(); render(); toast(ANT.length ? ANT.length + (ANT.length === 1 ? ' venda antiga' : ' vendas antigas') : 'Não tem vendas mais antigas'); } catch(e) { console.error(e); toast('Não consegui carregar. Confira a internet.'); } }
+function logUso(tipo){
+  try {
+    const k = 'gs_uso_' + CID, ult = Number(localStorage.getItem(k) || 0);
+    if (tipo === 'uso' && Date.now() - ult < 3 * 3600000) return;
+    if (tipo === 'uso') localStorage.setItem(k, String(Date.now()));
+  } catch(e) {}
+  FB.setDoc(FB.doc(FB.db, 'atividades', uid()), {cliente: CID, tipo, aparelho: largo() ? 'computador' : 'celular', em: FB.serverTimestamp()}).catch(e => console.error(e));
 }
 function cancelarVenda(id){
   const v = D.vendas.find(x => x.id === id);
   confirmar('Cancelar esta venda?', 'A venda vai sair da lista e as peças <b>voltam para o estoque</b>. Isso não pode ser desfeito.', 'Sim, cancelar', () => {
     v.itens.forEach(i => { const p = prod(i.pid); if (p) { p.qtd += i.qtd; put('produtos', p); } });
-    D.vendas = D.vendas.filter(x => x.id !== id); del('vendas', id); render(); toast('Venda cancelada');
+    D.vendas = D.vendas.filter(x => x.id !== id); ANT = ANT.filter(x => x.id !== id); del('vendas', id); render(); toast('Venda cancelada');
   });
 }
 
@@ -657,6 +725,7 @@ function apagarProd(id){
 /* ---------- AJUSTES ---------- */
 function telaAjustes(){
   if (subAj === 'indique') return telaIndique();
+  if (subAj === 'plano') return telaPlano();
   return `<div class="secao">Sua loja</div><div class="card pad">
     <label style="margin-top:0">Nome da loja (aparece nas imagens)</label><input id="aL" value="${esc(D.cfg.loja)}">
     <label>Orçamento vale por quantos dias</label><input id="aV" inputmode="numeric" value="${D.cfg.validade}">
@@ -664,6 +733,7 @@ function telaAjustes(){
   <div class="secao">Aparência (só neste aparelho)</div><div class="card pad"><div class="seg" style="margin:0">
     <button class="${tema() !== 'escuro' ? 'on' : ''}" onclick="mudarTema('claro')">☀️ Claro</button><button class="${tema() === 'escuro' ? 'on' : ''}" onclick="mudarTema('escuro')">🌙 Escuro</button></div></div>
   <div class="secao">Ajuda</div><div class="card"><div class="item so-instalar flex" onclick="instalarApp()" style="cursor:pointer"><div class="info nm">📲 Instalar o app no aparelho</div><span class="sb">›</span></div><div class="item" onclick="iniciarTour()" style="cursor:pointer"><div class="info nm">Ver o passo a passo de novo</div><span class="sb">›</span></div><div class="item" onclick="ajuda()" style="cursor:pointer"><div class="info nm">Para que serve cada aba</div><span class="sb">›</span></div>
+    <div class="item" onclick="subAj='plano';render();window.scrollTo(0,0)" style="cursor:pointer"><div class="info"><div class="nm">📄 Meu plano</div><div class="sb">Mensalidade e vencimento</div></div><span class="sb">›</span></div>
     <div class="item" onclick="abrirIndique()" style="cursor:pointer;background:var(--ok-bg)"><div class="info"><div class="nm">🎁 Indique e ganhe</div><div class="sb">${fmtInd(VALOR_IND)} de desconto por indicação</div></div><span class="sb">›</span></div>
     <a class="item" href="https://wa.me/${WHATS}" target="_blank" rel="noopener" style="cursor:pointer;text-decoration:none;color:inherit"><div class="info"><div class="nm">💬 Contato e suporte</div><div class="sb">Fale com a ${MARCA}</div></div><span class="sb">›</span></a></div>
   <div class="secao">Conta</div><div class="card"><div class="item" onclick="trocarSenha()" style="cursor:pointer"><div class="info nm">🔑 Trocar minha senha</div><span class="sb">›</span></div><div class="item" onclick="confirmar('Sair do app?','Para entrar de novo, vai precisar do usuário e da senha.','Sair',sair)" style="cursor:pointer"><div class="info nm">Sair</div><span class="sb">›</span></div></div>
@@ -693,7 +763,9 @@ function trocarSenha(){
       const u = FB.auth.currentUser;
       await FB.reauthenticateWithCredential(u, FB.EmailAuthProvider.credential(u.email, atual));
       await FB.updatePassword(u, a);
+      try { localStorage.setItem('gs_senha_' + CID, String(Date.now() + 120000)); } catch(e) {}
       FB.setDoc(FB.doc(FB.db, 'trocas', CID), {em: FB.serverTimestamp()}).catch(e => console.error(e));
+      logUso('senha');
       fechar(); toast('Senha trocada ✓');
     } catch(e) {
       console.error(e); $('tOk').textContent = 'Trocar senha'; $('tOk').disabled = false;
@@ -704,7 +776,8 @@ function trocarSenha(){
     }
   };
 }
-function backup(){
+async function backup(){
+  try { await carregarAntigas(); } catch(e) { return toast('Não consegui juntar as vendas antigas. Confira a internet.'); }
   const b = new Blob([JSON.stringify({copiaDe: Date.now(), produtos: D.produtos, vendas: D.vendas, orcamentos: D.orcamentos, cfg: D.cfg})], {type: 'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'copia-estoque-' + hojeTxt().replace(/\//g, '-') + '.json'; a.click();
   toast('Cópia salva em Downloads');
@@ -712,7 +785,8 @@ function backup(){
 function restaurar(inp){
   const f = inp.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => {
+  r.onload = async () => {
+    try { await carregarAntigas(); } catch(e) { return toast('Confira a internet e tente de novo.'); }
     let x; try { x = JSON.parse(r.result); } catch(e) { return toast('Arquivo inválido'); }
     if (!x || !Array.isArray(x.produtos)) return toast('Arquivo inválido');
     const qt = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
@@ -736,6 +810,32 @@ function restaurar(inp){
     };
   };
   r.readAsText(f); inp.value = '';
+}
+
+/* ---------- MEU PLANO (igual em todos os apps) ---------- */
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mesTxt = k => { const [y, m] = k.split('-').map(Number); return MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1) + '/' + y; };
+function proxVenc(c){
+  const dia = parseInt(c.vencimento); if (!c.valor || !dia || (c.status !== 'ativo' && c.status !== 'bloqueado')) return null;
+  const nm = (y, m) => new Date(y, m, Math.min(dia, new Date(y, m + 1, 0).getDate()), 23, 59, 59);
+  const pags = (c.pagamentos || []).map(p => p.mes).sort(); let y, m;
+  if (pags.length) [y, m] = pags[pags.length - 1].split('-').map(Number);
+  else { const b = new Date(c.ativadoEm || c.criadoEm || Date.now()); y = b.getFullYear(); m = b.getMonth(); if (nm(y, m) < b) m++; }
+  return nm(y, m).getTime();
+}
+function telaPlano(){
+  const c = CLI || {}, st = statusCli(), pv = proxVenc(c), pags = (c.pagamentos || []).slice().sort((a, b) => b.mes.localeCompare(a.mes)), ult = pags[0];
+  const plano = st.pausado ? 'Pausado' : c.status === 'ativo' ? 'Oficial' : 'Teste grátis';
+  let tag = '';
+  if (st.pausado) tag = '<span class="tag t-err">Pagamento pendente</span>';
+  else if (pv) { const f = Math.ceil((pv - Date.now()) / 86400000); tag = f < 0 ? '<span class="tag t-err">Vencida</span>' : f <= 5 ? `<span class="tag t-warn">Vence em ${f} ${f === 1 ? 'dia' : 'dias'}</span>` : '<span class="tag t-ok">Em dia ✓</span>'; }
+  else if (c.status === 'teste') tag = `<span class="tag t-warn">Até ${new Date(c.fimTeste).toLocaleDateString('pt-BR')}</span>`;
+  const linha = (l, v) => `<div class="item"><div class="info"><div class="sb" style="margin:0">${l}</div><div class="nm">${v}</div></div></div>`;
+  return `<button class="mini" style="padding:4px 0 10px;font-size:14px" onclick="subAj='';render()">‹ Voltar para Ajustes</button>
+    <div class="card pad"><div class="row" style="justify-content:space-between"><div><div class="sb" style="margin:0">Plano</div><div class="nm" style="font-size:18px">${plano}</div></div>${tag}</div></div>
+    <div class="card">${linha('Mensalidade', c.valor ? fmt(c.valor) : 'A combinar')}${pv ? linha('Próximo vencimento', new Date(pv).toLocaleDateString('pt-BR')) : ''}${linha('Último pagamento', ult ? `${mesTxt(ult.mes)} · pago em ${new Date(ult.em).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'})}` : '—')}</div>
+    <p class="sb" style="line-height:1.45;margin:4px 2px 12px">Para pagar ou tirar dúvidas, fale com a ${MARCA}. O pagamento não é feito pelo app.</p>
+    <a class="btn w" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">💬 Falar com a ${MARCA}</a>`;
 }
 
 /* ---------- INDIQUE E GANHE (igual em todos os apps) ---------- */
@@ -802,7 +902,7 @@ const AJUDA = [
   ['Vendas', 'Tudo que você vendeu, com o total e o lucro. Escolha o período (hoje, 7 dias, mês). Em cada venda dá para gerar um <b>recibo</b> em imagem ou <b>cancelar</b> (as peças voltam para o estoque).'],
   ['Orçamento', 'Monte o orçamento buscando as peças. Depois toque em <b>Gerar imagem</b> e mande no WhatsApp. Se o cliente aprovar, toque em <b>Virou venda</b>. Em <b>Lista de preços</b> você gera uma imagem com tudo que tem disponível. O lucro <b>nunca</b> aparece nas imagens.'],
   ['Produtos', 'Cadastro dos produtos: nome, unidade, quanto você pagou e por quanto vende. Faça uma vez só, e depois o nome aparece sozinho quando você digita.'],
-  ['Ajustes', 'Nome da loja (aparece nas imagens), modo claro ou escuro, troca de senha, cópia de segurança, suporte e <b>Indique e ganhe</b>.'],
+  ['Ajustes', 'Nome da loja (aparece nas imagens), modo claro ou escuro, <b>Meu plano</b> (mensalidade e vencimento), troca de senha, cópia de segurança, suporte e <b>Indique e ganhe</b>.'],
   ['Celular e computador', 'Entre com o mesmo usuário e senha nos dois. Tudo que você fizer em um aparece no outro.']
 ];
 function ajuda(){ abrir(cab('Como usar') + '<div class="help">' + AJUDA.map(([t, d]) => `<h4>${t}</h4><p>${d}</p>`).join('') + `</div><button class="btn w" style="margin-top:18px" onclick="fechar();iniciarTour()">Ver o passo a passo</button>`); }
@@ -907,7 +1007,7 @@ setTimeout(() => { if (!window.FB) $('app').innerHTML = '<div class="carregando"
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, serverTimestamp, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const firebaseConfig = {
   apiKey: "AIzaSyDV4fZ-mUTe8uCW4ij7lGiUzQ7ICd7ON3I",
   authDomain: "gustavosolucao-ef785.firebaseapp.com",
@@ -920,7 +1020,7 @@ const app = initializeApp(firebaseConfig, 'app-estoque');
 let db;
 try { db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})}); }
 catch(e) { db = initializeFirestore(app, {}); }
-window.FB = {app, auth: getAuth(app), db, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, serverTimestamp, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch};
+window.FB = {app, auth: getAuth(app), db, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, serverTimestamp, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, query, where, getDocs};
 window.dispatchEvent(new Event('fb-pronto'));
 </script>
 </body>
