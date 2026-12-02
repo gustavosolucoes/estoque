@@ -109,6 +109,25 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .carregando{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--tx2)}
 </style>
 <style>.so-instalar{display:none!important}body.pode-instalar .so-instalar{display:block!important}body.pode-instalar .so-instalar.flex{display:flex!important}</style>
+<style>
+body.largo #app{max-width:1120px;padding-bottom:30px}
+body.largo nav{display:none}
+body.largo .tour{bottom:20px}
+body.largo .wrap{padding:18px 22px}
+.topd{display:flex;align-items:center;gap:16px;padding:10px 22px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.topd img{width:34px;height:34px;border-radius:9px}
+.topd .tabs{display:flex;gap:4px;flex:1;justify-content:center}
+.topd .tabs button{border:none;background:none;color:var(--tx2);font-weight:600;padding:8px 14px;border-radius:9px;font-size:14px}
+.topd .tabs button:hover{background:var(--bg)}
+.topd .tabs button.on{background:var(--pri-bg);color:var(--pri)}
+.grid4e{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
+.tab{width:100%;border-collapse:collapse}
+.tab th{font-size:11.5px;color:var(--tx2);text-align:left;font-weight:600;padding:11px 16px;border-bottom:1px solid var(--bd);text-transform:uppercase;letter-spacing:.03em}
+.tab td{padding:11px 16px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.tab tr:last-child td{border-bottom:none}
+.tab tr:hover td{background:var(--bg)}
+.estreito{max-width:780px;margin:0 auto}
+</style>
 </head>
 <body>
 <script>
@@ -322,7 +341,11 @@ function render(){
   if (!st.liberado) ban = `<div class="banner">⏳ Teste grátis: ${st.faltam === 1 ? 'último dia' : 'faltam ' + st.faltam + ' dias'}</div>`;
   ban += faixaAviso(APPDOC && APPDOC.aviso, APPDOC && APPDOC.avisoTipo) + faixaAviso(CLI.aviso, CLI.avisoTipo);
   const corpo = {estoque: telaEstoque, vendas: telaVendas, orcamento: telaOrc, produtos: telaProdutos, ajustes: telaAjustes}[aba]();
-  $('app').innerHTML = ban + `<header class="top"><div><div class="tt">${TITULO[aba]}</div><div class="loja">${esc(D.cfg.loja)}</div></div><button class="ic" onclick="ajuda()" aria-label="Ajuda">?</button></header><div class="wrap">${corpo}</div>`;
+  const L = largo(); document.body.classList.toggle('largo', L);
+  if (L) $('app').innerHTML = ban + `<header class="topd"><img src="icon-192.png" alt=""><div style="min-width:150px"><div class="nm">${esc(D.cfg.loja)}</div><div class="loja">${TITULO[aba]}</div></div>
+    <div class="tabs">${ABAS.map(([k, n]) => `<button class="${aba === k ? 'on' : ''}" onclick="irAba('${k}')">${n}</button>`).join('')}</div><div style="min-width:150px;text-align:right"><button class="ic" onclick="ajuda()" aria-label="Ajuda">?</button></div></header>
+    <div class="wrap ${aba === 'orcamento' || aba === 'ajustes' ? 'estreito' : ''}">${corpo}</div>`;
+  else $('app').innerHTML = ban + `<header class="top"><div><div class="tt">${TITULO[aba]}</div><div class="loja">${esc(D.cfg.loja)}</div></div><button class="ic" onclick="ajuda()" aria-label="Ajuda">?</button></header><div class="wrap">${corpo}</div>`;
   let nav = document.querySelector('nav');
   if (!nav) { nav = document.createElement('nav'); document.body.appendChild(nav); }
   nav.innerHTML = '<div class="in">' + ABAS.map(([k, n]) => `<button class="${aba === k ? 'on' : ''}" onclick="irAba('${k}')">${IC[k]}${n}</button>`).join('') + '</div>';
@@ -343,13 +366,19 @@ async function atualizarApp(){
   location.reload();
 }
 function irAba(k){ aba = k; render(); window.scrollTo(0, 0); }
+const largo = () => window.matchMedia('(min-width: 900px)').matches;
+try { window.matchMedia('(min-width: 900px)').addEventListener('change', () => { if (pronto) render(); }); } catch(e) {}
 
 /* ---------- ESTOQUE ---------- */
 function telaEstoque(){
   const agora = Date.now(), m = new Date().getMonth(), y = new Date().getFullYear();
   const hoje = D.vendas.filter(v => mesmoDia(v.data, agora)).reduce((a, v) => a + totItens(v.itens), 0);
   const lucMes = D.vendas.filter(v => { const d = new Date(v.data); return d.getMonth() === m && d.getFullYear() === y; }).reduce((a, v) => a + lucItens(v.itens), 0);
-  return `<div class="grid2"><div class="met m-blue"><div class="l">Vendido hoje</div><div class="v">${fmt(hoje)}</div></div><div class="met m-ok"><div class="l">Lucro do mês</div><div class="v">${fmt(lucMes)}</div></div></div>
+  const nProd = D.produtos.filter(p => p.qtd > 0).length, nBaixo = D.produtos.filter(p => p.qtd <= p.min).length;
+  const mets = largo()
+    ? `<div class="grid4e"><div class="met m-blue"><div class="l">Vendido hoje</div><div class="v">${fmt(hoje)}</div></div><div class="met m-ok"><div class="l">Lucro do mês</div><div class="v">${fmt(lucMes)}</div></div><div class="met m-n"><div class="l">Produtos com estoque</div><div class="v">${nProd}</div></div><div class="met" style="background:var(--err-bg);color:var(--err)"><div class="l">Estoque baixo ou zerado</div><div class="v">${nBaixo}</div></div></div>`
+    : `<div class="grid2"><div class="met m-blue"><div class="l">Vendido hoje</div><div class="v">${fmt(hoje)}</div></div><div class="met m-ok"><div class="l">Lucro do mês</div><div class="v">${fmt(lucMes)}</div></div></div>`;
+  return mets + `
   <div class="row" style="margin-bottom:12px"><input placeholder="🔍 Buscar produto" value="${esc(buscaE)}" oninput="buscaE=this.value;$('listaE').innerHTML=listaEstoque()"><button class="btn p" style="white-space:nowrap" onclick="entradaModal()">+ Entrada</button></div>
   <div class="card" id="listaE">${listaEstoque()}</div>`;
 }
@@ -357,6 +386,12 @@ function listaEstoque(){
   const l = D.produtos.filter(p => norm(p.nome).includes(norm(buscaE))).sort((a, b) => (b.qtd > 0) - (a.qtd > 0) || a.nome.localeCompare(b.nome));
   if (!D.produtos.length) return `<div class="vazio">Nenhum produto ainda.<br>Toque em <b>+ Entrada</b> para colocar o primeiro.</div>`;
   if (!l.length) return `<div class="vazio">Nada encontrado com "${esc(buscaE)}".</div>`;
+  if (largo()) return `<table class="tab"><thead><tr><th>Produto</th><th>Estoque</th><th>Preço</th><th>Lucro</th><th></th></tr></thead><tbody>` + l.map(p => {
+    const baixo = p.qtd > 0 && p.qtd <= p.min, zero = p.qtd <= 0;
+    return `<tr><td><span class="nm" style="${zero ? 'color:var(--tx2)' : ''}">${esc(p.nome)}</span>${zero ? '<span class="tag t-n">Sem estoque</span>' : baixo ? '<span class="tag t-err">Estoque baixo</span>' : ''}</td>
+      <td class="${baixo ? 'err' : ''}" style="${zero ? 'color:var(--tx2)' : ''}">${p.qtd} ${esc(p.un)}</td><td>${fmt(p.preco)}</td><td class="ok">${fmt(p.preco - p.custo)}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn s" onclick="entradaModal('${p.id}')">+ Entrada</button> <button class="btn g s" onclick="venderModal('${p.id}')">Vender</button></td></tr>`;
+  }).join('') + '</tbody></table>';
   return l.map(p => {
     let tag = '';
     if (p.qtd <= 0) tag = '<span class="tag t-n">Sem estoque</span>';
