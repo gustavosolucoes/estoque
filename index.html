@@ -37,7 +37,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-a
 .sb{font-size:12.5px;color:var(--tx2);margin-top:2px}
 .ok{color:var(--ok)}.err{color:var(--err)}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;margin-left:4px;font-weight:600;vertical-align:1px}
-.t-err{background:var(--err-bg);color:var(--err)}.t-ok{background:var(--ok-bg);color:var(--ok)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-n{background:var(--bg);color:var(--tx2)}
+.t-err{background:var(--err-bg);color:var(--err)}.t-blue{background:var(--blue-bg);color:var(--blue)}.t-ok{background:var(--ok-bg);color:var(--ok)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-n{background:var(--bg);color:var(--tx2)}
 button{font:inherit;cursor:pointer}
 .btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px;font-weight:600}
 .btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -158,10 +158,13 @@ const APP_NOME = 'Estoque (material de construção)';
 const DOMINIO = 'gustavosolucoes.com';
 const MARCA = 'Gustavo Soluções';
 const WHATS = '5533998064695';
+const WHATS_TXT = '(33) 99806-4695';
+const APP_DESC = 'App de estoque, vendas e orçamento no celular e no computador.';
 
 const DIA = 86400000;
 let D = {produtos:[], vendas:[], orcamentos:[], cfg:null};
 let APPDOC = null, USER = null, CID = null, CLI = null, pronto = false, dadosOn = false, unsubs = [], carregados = {}, seedFeito = false, msgLogin = '';
+let VALOR_IND = 10, subAj = '', TEL_IMG = '';
 let aba = 'estoque', subOrc = 'novo', filtroV = 'mes', buscaE = '', buscaP = '', rasc = null, tourPasso = -1, ultimaImg = null;
 
 const $ = id => document.getElementById(id);
@@ -235,7 +238,6 @@ function telaLogin(){
     <label>Senha</label>${campoSenha('lS', 'autocomplete="current-password" placeholder="Sua senha"')}
     <button class="btn p w" id="lB" style="margin-top:16px">Entrar</button>
     <button class="btn w so-instalar" style="margin-top:10px" onclick="instalarApp()">📲 Instalar o app no aparelho</button>
-    <p class="sb" style="text-align:center;margin:16px 0 0">Esqueceu a senha? <a style="color:var(--pri)" href="https://wa.me/${WHATS}">Fale com a ${MARCA}</a></p>
   </div></div>`;
   const entrar = async () => {
     const u = normUser($('lU').value), s = $('lS').value;
@@ -281,14 +283,14 @@ function iniciarDados(){
     unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'dados', CID, n), s => { D[n] = s.docs.map(d => ({id: d.id, ...d.data()})); marca(n); if (pronto) agendar(); }, falhou));
   });
   unsubs.push(FB.onSnapshot(dref('cfg', 'geral'), {includeMetadataChanges: true}, async s => {
-    if (s.exists()) { D.cfg = s.data(); marca('cfg'); if (pronto) agendar(); return; }
+    if (s.exists()) { D.cfg = s.data(); if ('tel' in D.cfg && !s.metadata.fromCache) { delete D.cfg.tel; putCfg(); } marca('cfg'); if (pronto) agendar(); return; }
     if (s.metadata.fromCache || seedFeito) return;
     seedFeito = true;
     const ex = exemplo(), ops = [];
     ex.produtos.forEach(p => ops.push(['set','produtos',p.id,{...p, id: undefined}]));
     ex.vendas.forEach(v => ops.push(['set','vendas',v.id,{...v, id: undefined}]));
     ex.orcamentos.forEach(o => ops.push(['set','orcamentos',o.id,{...o, id: undefined}]));
-    ops.push(['set','cfg','geral',{loja: CLI && CLI.nome ? CLI.nome : 'Minha Loja de Materiais', tel: '', validade: 7, tourVisto: false}]);
+    ops.push(['set','cfg','geral',{loja: CLI && CLI.nome ? CLI.nome : 'Minha Loja de Materiais', validade: 7, tourVisto: false}]);
     try { await emLote(ops); } catch(e) { erroSalvar(e); }
   }, falhou));
 }
@@ -298,6 +300,7 @@ function quandoLogado(user){
   USER = user;
   if (!user) { D = {produtos:[], vendas:[], orcamentos:[], cfg:null}; rasc = null; aba = 'estoque'; return telaLogin(); }
   $('app').innerHTML = '<div class="carregando">Carregando…</div>';
+  unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'config', 'indicacao'), s => { const v = s.exists() ? Number(s.data().valor) : NaN; VALOR_IND = v > 0 ? v : 10; if (pronto) agendar(); }, () => {}));
   unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'apps', APP_ID), s => { APPDOC = s.exists() ? s.data() : null; if (pronto) agendar(); }, () => {}));
   unsubCli.push(FB.onSnapshot(FB.doc(FB.db, 'acessos', user.uid), {includeMetadataChanges: true}, a => {
     if (!a.exists()) { if (a.metadata.fromCache) return; msgLogin = 'Seu acesso foi alterado. Entre de novo com o usuário e a senha novos.'; return sair(); }
@@ -372,7 +375,7 @@ async function atualizarApp(){
   try { const r = await navigator.serviceWorker?.getRegistrations(); if (r) await Promise.all(r.map(x => x.update())); const k = await caches?.keys(); if (k) await Promise.all(k.map(x => caches.delete(x))); } catch(e) {}
   location.reload();
 }
-function irAba(k){ aba = k; render(); window.scrollTo(0, 0); }
+function irAba(k){ aba = k; subAj = ''; render(); window.scrollTo(0, 0); }
 const largo = () => window.matchMedia('(min-width: 900px)').matches;
 try { window.matchMedia('(min-width: 900px)').addEventListener('change', () => { if (pronto) render(); }); } catch(e) {}
 
@@ -653,35 +656,56 @@ function apagarProd(id){
 
 /* ---------- AJUSTES ---------- */
 function telaAjustes(){
-  const st = statusCli();
+  if (subAj === 'indique') return telaIndique();
   return `<div class="secao">Sua loja</div><div class="card pad">
     <label style="margin-top:0">Nome da loja (aparece nas imagens)</label><input id="aL" value="${esc(D.cfg.loja)}">
-    <label>WhatsApp da loja</label><input id="aT" inputmode="tel" value="${esc(D.cfg.tel)}" placeholder="(33) 99999-9999">
     <label>Orçamento vale por quantos dias</label><input id="aV" inputmode="numeric" value="${D.cfg.validade}">
     <button class="btn p w" style="margin-top:14px" onclick="salvarLoja()">Salvar</button></div>
   <div class="secao">Aparência (só neste aparelho)</div><div class="card pad"><div class="seg" style="margin:0">
     <button class="${tema() !== 'escuro' ? 'on' : ''}" onclick="mudarTema('claro')">☀️ Claro</button><button class="${tema() === 'escuro' ? 'on' : ''}" onclick="mudarTema('escuro')">🌙 Escuro</button></div></div>
-  <div class="secao">Cópia de segurança</div><div class="card pad"><p class="sb" style="margin:0 0 10px;line-height:1.45">Seus dados já ficam guardados na nuvem. Se quiser, salve também uma cópia no aparelho.</p>
-    <div class="row2"><button class="btn" onclick="backup()">💾 Salvar cópia</button><button class="btn" onclick="$('fRest').click()">📂 Restaurar</button></div><input type="file" id="fRest" accept=".json,application/json" style="display:none" onchange="restaurar(this)"></div>
-  <div class="secao">Ajuda</div><div class="card"><div class="item so-instalar flex" onclick="instalarApp()" style="cursor:pointer"><div class="info nm">📲 Instalar o app no aparelho</div><span class="sb">›</span></div><div class="item" onclick="iniciarTour()" style="cursor:pointer"><div class="info nm">Ver o passo a passo de novo</div><span class="sb">›</span></div><div class="item" onclick="ajuda()" style="cursor:pointer"><div class="info nm">Para que serve cada aba</div><span class="sb">›</span></div></div>
-  <div class="secao">Conta</div><div class="card"><div class="item"><div class="info"><div class="nm">Esqueceu ou quer trocar a senha?</div><div class="sb">Fale com a ${MARCA} pelo WhatsApp.</div></div><a class="btn s" style="text-decoration:none" href="https://wa.me/${WHATS}">Falar</a></div><div class="item" onclick="confirmar('Sair do app?','Para entrar de novo, vai precisar do usuário e da senha.','Sair',sair)" style="cursor:pointer"><div class="info nm">Sair</div><span class="sb">›</span></div></div>
-  <div class="secao">Dados</div><div class="card pad"><p class="sb" style="margin:0 0 10px;line-height:1.45">O app veio com produtos de exemplo. Quando for usar de verdade, apague tudo e comece do zero.</p><button class="btn d w" onclick="zerar()">Apagar todos os produtos e vendas</button></div>
-  <div class="rodape">${st.liberado ? '' : 'Versão de teste · '}Feito por <a href="https://wa.me/${WHATS}">${MARCA}</a></div>`;
+  <div class="secao">Ajuda</div><div class="card"><div class="item so-instalar flex" onclick="instalarApp()" style="cursor:pointer"><div class="info nm">📲 Instalar o app no aparelho</div><span class="sb">›</span></div><div class="item" onclick="iniciarTour()" style="cursor:pointer"><div class="info nm">Ver o passo a passo de novo</div><span class="sb">›</span></div><div class="item" onclick="ajuda()" style="cursor:pointer"><div class="info nm">Para que serve cada aba</div><span class="sb">›</span></div>
+    <div class="item" onclick="abrirIndique()" style="cursor:pointer;background:var(--ok-bg)"><div class="info"><div class="nm">🎁 Indique e ganhe</div><div class="sb">${fmtInd(VALOR_IND)} de desconto por indicação</div></div><span class="sb">›</span></div>
+    <a class="item" href="https://wa.me/${WHATS}" target="_blank" rel="noopener" style="cursor:pointer;text-decoration:none;color:inherit"><div class="info"><div class="nm">💬 Contato e suporte</div><div class="sb">Fale com a ${MARCA}</div></div><span class="sb">›</span></a></div>
+  <div class="secao">Conta</div><div class="card"><div class="item" onclick="trocarSenha()" style="cursor:pointer"><div class="info nm">🔑 Trocar minha senha</div><span class="sb">›</span></div><div class="item" onclick="confirmar('Sair do app?','Para entrar de novo, vai precisar do usuário e da senha.','Sair',sair)" style="cursor:pointer"><div class="info nm">Sair</div><span class="sb">›</span></div></div>
+  <div class="secao">Cópia de segurança</div><div class="card pad"><p class="sb" style="margin:0 0 10px;line-height:1.45">Seus dados já ficam guardados na nuvem. Se quiser, guarde também uma cópia no aparelho.</p>
+    <button class="btn w" onclick="backup()">💾 Salvar cópia no aparelho</button>
+    <div style="text-align:center;margin-top:10px"><button class="mini" style="font-size:12px;font-weight:400;text-decoration:underline" onclick="$('fRest').click()">Restaurar de uma cópia</button></div>
+    <input type="file" id="fRest" accept=".json,application/json" style="display:none" onchange="restaurar(this)"></div>`;
 }
-function salvarLoja(){ D.cfg.loja = $('aL').value.trim() || 'Minha Loja'; D.cfg.tel = $('aT').value.trim(); D.cfg.validade = Math.max(1, inteiro($('aV').value) || 7); putCfg(); render(); toast('Salvo'); }
+function salvarLoja(){ D.cfg.loja = $('aL').value.trim() || 'Minha Loja'; delete D.cfg.tel; D.cfg.validade = Math.max(1, inteiro($('aV').value) || 7); putCfg(); render(); toast('Salvo'); }
 function mudarTema(t){ try { localStorage.setItem('gs_tema', t); } catch(e) {} render(); }
+const senhaForte = a => a.length >= 6 && /[A-Z]/.test(a) && /[a-z]/.test(a);
 function trocarSenha(){
-  abrir(cab('Trocar minha senha') + `<label>Senha nova (mínimo 6 letras ou números)</label>${campoSenha('tS1', 'autocomplete="new-password"')}<label>Repita a senha nova</label>${campoSenha('tS2', 'autocomplete="new-password"')}<button class="btn p w" style="margin-top:16px" id="tOk">Trocar senha</button>`);
+  abrir(cab('Trocar minha senha') + `<label style="margin-top:4px">Senha atual</label>${campoSenha('tS0', 'autocomplete="current-password"')}
+    <label>Nova senha</label>${campoSenha('tS1', 'autocomplete="new-password"')}<label>Repita a nova senha</label>${campoSenha('tS2', 'autocomplete="new-password"')}
+    <p class="sb" style="margin:8px 0 0;line-height:1.45">A nova senha precisa ter <b>pelo menos 6 caracteres</b>, com <b>uma letra maiúscula</b> e <b>uma minúscula</b>. Ex.: <b>Loja2026</b></p>
+    <div style="background:var(--blue-bg);color:var(--blue);font-size:12.5px;border-radius:10px;padding:9px 11px;margin-top:10px">🔒 Só troca quem sabe a senha atual.</div>
+    <div id="tMsg"></div><button class="btn p w" style="margin-top:14px" id="tOk">Trocar senha</button>`);
+  const m = t => { $('tMsg').innerHTML = `<div class="msg" style="margin-top:10px">${t}</div>`; };
   $('tOk').onclick = async () => {
-    const a = $('tS1').value, b = $('tS2').value;
-    if (a.length < 6) return toast('A senha precisa ter pelo menos 6 caracteres');
-    if (a !== b) return toast('As duas senhas estão diferentes');
-    try { await FB.updatePassword(FB.auth.currentUser, a); fechar(); toast('Senha trocada ✓'); }
-    catch(e) { console.error(e); toast(e.code === 'auth/requires-recent-login' ? 'Por segurança, saia e entre de novo antes de trocar a senha.' : 'Não consegui trocar a senha.'); }
+    const atual = $('tS0').value, a = $('tS1').value, b = $('tS2').value;
+    if (!atual) return m('Digite a senha atual.');
+    if (!senhaForte(a)) return m('A nova senha precisa ter pelo menos 6 caracteres, com uma letra maiúscula e uma minúscula.');
+    if (a !== b) return m('As duas senhas novas estão diferentes.');
+    if (a === atual) return m('A nova senha é igual à atual.');
+    $('tOk').textContent = 'Trocando…'; $('tOk').disabled = true;
+    try {
+      const u = FB.auth.currentUser;
+      await FB.reauthenticateWithCredential(u, FB.EmailAuthProvider.credential(u.email, atual));
+      await FB.updatePassword(u, a);
+      FB.setDoc(FB.doc(FB.db, 'trocas', CID), {em: FB.serverTimestamp()}).catch(e => console.error(e));
+      fechar(); toast('Senha trocada ✓');
+    } catch(e) {
+      console.error(e); $('tOk').textContent = 'Trocar senha'; $('tOk').disabled = false;
+      const c = e && e.code;
+      m(c === 'auth/wrong-password' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials' ? 'A senha atual está errada.'
+        : c === 'auth/too-many-requests' ? 'Muitas tentativas. Espere uns minutos e tente de novo.'
+        : c === 'auth/network-request-failed' ? 'Sem internet. Confira a conexão.' : 'Não consegui trocar a senha. Tente de novo.');
+    }
   };
 }
 function backup(){
-  const b = new Blob([JSON.stringify({produtos: D.produtos, vendas: D.vendas, orcamentos: D.orcamentos, cfg: D.cfg})], {type: 'application/json'});
+  const b = new Blob([JSON.stringify({copiaDe: Date.now(), produtos: D.produtos, vendas: D.vendas, orcamentos: D.orcamentos, cfg: D.cfg})], {type: 'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'copia-estoque-' + hojeTxt().replace(/\//g, '-') + '.json'; a.click();
   toast('Cópia salva em Downloads');
 }
@@ -691,23 +715,85 @@ function restaurar(inp){
   r.onload = () => {
     let x; try { x = JSON.parse(r.result); } catch(e) { return toast('Arquivo inválido'); }
     if (!x || !Array.isArray(x.produtos)) return toast('Arquivo inválido');
-    confirmar('Restaurar cópia?', 'Os dados de agora vão ser <b>trocados</b> pelos da cópia. Isso não pode ser desfeito.', 'Restaurar', async () => {
-      const ops = [];
-      ['produtos','vendas','orcamentos'].forEach(n => { D[n].forEach(o => ops.push(['del', n, o.id])); (x[n] || []).forEach(o => ops.push(['set', n, o.id, {...o, id: undefined}])); });
-      if (x.cfg) ops.push(['set', 'cfg', 'geral', {...x.cfg, tourVisto: true}]);
-      try { await emLote(ops); toast('Cópia restaurada'); } catch(e) { erroSalvar(e); }
-    });
+    const qt = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+    const atual = `<b>${qt(D.produtos.length, 'produto', 'produtos')}, ${qt(D.vendas.length, 'venda', 'vendas')} e ${qt(D.orcamentos.length, 'orçamento', 'orçamentos')}</b>`;
+    const de = x.copiaDe ? new Date(x.copiaDe).toLocaleDateString('pt-BR') : (f.lastModified ? new Date(f.lastModified).toLocaleDateString('pt-BR') : '');
+    abrir(`<div style="text-align:center;font-size:34px">⚠️</div><b style="display:block;text-align:center;font-size:18px">Restaurar uma cópia?</b>
+      <p class="sb" style="text-align:center;line-height:1.5;font-size:14px">Isso vai <b style="color:var(--err)">apagar todos os registros atuais</b> (produtos, vendas e orçamentos) e colocar no lugar os da cópia.</p>
+      <div class="row2"><button class="btn" onclick="fechar()">Cancelar</button><button class="btn d" id="r1">Continuar</button></div>`);
+    $('r1').onclick = () => {
+      abrir(`<div style="text-align:center;font-size:34px">🗑️</div><b style="display:block;text-align:center;font-size:18px;color:var(--err)">Última confirmação</b>
+        <div style="margin:12px 0;background:var(--err-bg);color:var(--err);font-size:14px;line-height:1.5;border-radius:12px;padding:12px 14px">Vai apagar ${atual}. Não dá para desfazer.${de ? `<br>Cópia escolhida: de <b>${de}</b>.` : ''}</div>
+        <div class="row2"><button class="btn" onclick="fechar()">Cancelar</button><button class="btn dd" id="r2">Apagar e restaurar</button></div>`);
+      $('r2').onclick = async () => {
+        fechar();
+        const ops = [];
+        ['produtos','vendas','orcamentos'].forEach(n => { D[n].forEach(o => ops.push(['del', n, o.id])); (x[n] || []).forEach(o => ops.push(['set', n, o.id, {...o, id: undefined}])); });
+        if (x.cfg) { const c = {...x.cfg, tourVisto: true}; delete c.tel; ops.push(['set', 'cfg', 'geral', c]); }
+        rasc = null;
+        try { await emLote(ops); toast('Cópia restaurada'); } catch(e) { erroSalvar(e); }
+      };
+    };
   };
   r.readAsText(f); inp.value = '';
 }
-function zerar(){
-  confirmar('Apagar tudo?', 'Todos os <b>produtos, vendas e orçamentos</b> vão ser apagados. O nome da loja continua. Isso não pode ser desfeito.', 'Continuar', () => {
-    confirmar('Tem certeza mesmo?', 'Última chance. Depois disso não tem como voltar.', 'Sim, apagar tudo', async () => {
-      const ops = []; ['produtos','vendas','orcamentos'].forEach(n => D[n].forEach(o => ops.push(['del', n, o.id])));
-      rasc = null; aba = 'estoque';
-      try { await emLote(ops); toast('Tudo apagado. Pode começar!'); } catch(e) { erroSalvar(e); }
-    });
-  });
+
+/* ---------- INDIQUE E GANHE (igual em todos os apps) ---------- */
+const fmtInd = v => Number.isInteger(v) ? 'R$ ' + v : fmt(v);
+const ST_IND = {teste: ['Em teste', 't-warn'], fechou: ['Fechou', 't-blue'], naofechou: ['Não fechou', 't-n'], desconto: ['Desconto dado', 't-ok']};
+function abrirIndique(){ subAj = 'indique'; render(); window.scrollTo(0, 0); }
+function fecharIndique(){ subAj = ''; render(); window.scrollTo(0, 0); }
+function telaIndique(){
+  const cod = CLI && CLI.codigo, lista = ((CLI && CLI.indicacoes) || []).slice().sort((a, b) => (b.n || 0) - (a.n || 0));
+  const passo = (n, t) => `<div class="item" style="padding:10px 14px"><span style="width:24px;height:24px;border-radius:50%;background:var(--pri-bg);color:var(--pri);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none">${n}</span><span>${t}</span></div>`;
+  return `<button class="mini" style="padding:4px 0 10px;font-size:14px" onclick="fecharIndique()">‹ Voltar para Ajustes</button>
+    <div style="background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px"><div style="font-size:30px;font-weight:700">${fmtInd(VALOR_IND)}</div><div style="font-size:13.5px;line-height:1.4;margin-top:4px">de desconto na mensalidade para<br>cada indicação que contratar</div></div>
+    <div class="card">${passo(1, 'Você envia')}${passo(2, 'A pessoa fala com o Gustavo e testa 7 dias')}${passo(3, 'Se ela contratar, você ganha o desconto')}</div>
+    <div class="card pad" style="display:flex;align-items:center;justify-content:space-between">${cod ? `<div><div class="sb" style="margin:0 0 2px">Seu código</div><b style="font-size:22px;letter-spacing:.08em">${esc(cod)}</b></div><button class="btn s" onclick="copiarCodigo()">Copiar</button>` : `<div class="sb" style="margin:0;line-height:1.45">Seu código está sendo criado. Volte aqui daqui a pouco.</div>`}</div>
+    <button class="btn w" style="background:#25a35a;border-color:#25a35a;color:#fff;padding:12px" onclick="indicarWhats()" ${cod ? '' : 'disabled'}>💬 Indicar pelo WhatsApp</button>
+    <div style="text-align:center;margin:10px 0 4px"><button class="mini" style="color:var(--pri)" onclick="regrasIndique()">Ver todas as regras</button></div>
+    <div class="secao">Minhas indicações</div>
+    <div class="card">${lista.length ? lista.map(i => { const [t, c] = ST_IND[i.status] || ST_IND.teste; return `<div class="item"><div class="info"><div class="nm">Indicação nº ${i.n}</div><div class="sb">${new Date(i.data).toLocaleDateString('pt-BR')}</div></div><span class="tag ${c}">${t}</span></div>`; }).join('') : '<div class="vazio">Nenhuma indicação ainda.</div>'}</div>`;
+}
+function regrasIndique(){
+  const l = (i, t) => `<div class="item" style="padding:10px 14px;align-items:flex-start"><span>${i}</span><span style="line-height:1.4">${t}</span></div>`;
+  abrir(cab('Regras') + `<div class="card" style="margin-top:8px">${l('✅', 'Vale só quando a pessoa indicada <b>contrata a versão oficial</b>.')}${l('♾️', '<b>Não tem limite</b>: quanto mais indicar, mais desconto.')}${l('📅', 'O desconto entra na <b>próxima mensalidade</b>.')}${l('🔒', 'O app não guarda nome nem telefone de quem você indicou.')}</div><button class="btn p w" onclick="fechar()">Entendi</button>`);
+}
+function copiarCodigo(){ const c = CLI && CLI.codigo; if (!c) return; (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => toast('Código copiado')).catch(() => toast('Código: ' + c)); }
+const textoIndique = cod => `Oi! Uso um app para controlar meu estoque e vendas e estou gostando. Se quiser testar 7 dias grátis, fale com o Gustavo no WhatsApp ${WHATS_TXT} e diga o código ${cod} 😉\nwa.me/${WHATS}`;
+function arteIndique(cod){
+  const W = 1080, H = 1080, F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', COR = '#c2552b';
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const corta = (t, max) => { if (x.measureText(t).width <= max) return t; while (t.length && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.fillStyle = COR; x.fillRect(0, 0, W, 330);
+  x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.9)'; x.font = `400 40px ${F}`; x.fillText(corta('Indicação de ' + D.cfg.loja, W - 120), W / 2, 130);
+  x.fillStyle = '#fff'; x.font = `700 84px ${F}`; x.fillText('Ganhe 7 dias grátis', W / 2, 240);
+  x.fillStyle = '#22211f'; x.font = `400 44px ${F}`;
+  const pal = APP_DESC.split(' '); let ln = '', ls = [];
+  pal.forEach(w => { const t = ln ? ln + ' ' + w : w; if (x.measureText(t).width > W - 160) { ls.push(ln); ln = w; } else ln = t; }); ls.push(ln);
+  ls.forEach((t, i) => x.fillText(t, W / 2, 440 + i * 60));
+  const y = 440 + ls.length * 60 + 50;
+  x.font = `800 96px ${F}`; const wc = x.measureText(cod).width + 120;
+  x.setLineDash([18, 12]); x.lineWidth = 6; x.strokeStyle = COR; x.beginPath(); x.roundRect ? x.roundRect((W - wc) / 2, y, wc, 160, 28) : x.rect((W - wc) / 2, y, wc, 160); x.stroke(); x.setLineDash([]);
+  x.fillStyle = COR; x.fillText(cod, W / 2, y + 115);
+  x.fillStyle = '#22211f'; x.font = `400 40px ${F}`; x.fillText('Fale com o Gustavo e diga este código', W / 2, y + 250);
+  x.fillStyle = '#f5f4f0'; x.fillRect(0, H - 130, W, 130);
+  x.fillStyle = '#6b6a66'; x.font = `400 36px ${F}`; x.fillText(`${MARCA} · WhatsApp ${WHATS_TXT}`, W / 2, H - 52);
+  return c;
+}
+async function indicarWhats(){
+  const cod = CLI && CLI.codigo; if (!cod) return;
+  const txt = textoIndique(cod);
+  try {
+    const c = arteIndique(cod);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const file = new File([blob], 'indicacao-' + cod + '.png', {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text: txt}); return; }
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = file.name; a.click();
+    toast('Imagem salva. Anexe ela na conversa');
+  } catch(e) { if (e && e.name === 'AbortError') return; console.error(e); }
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
 }
 
 /* ---------- AJUDA E TOUR ---------- */
@@ -716,7 +802,7 @@ const AJUDA = [
   ['Vendas', 'Tudo que você vendeu, com o total e o lucro. Escolha o período (hoje, 7 dias, mês). Em cada venda dá para gerar um <b>recibo</b> em imagem ou <b>cancelar</b> (as peças voltam para o estoque).'],
   ['Orçamento', 'Monte o orçamento buscando as peças. Depois toque em <b>Gerar imagem</b> e mande no WhatsApp. Se o cliente aprovar, toque em <b>Virou venda</b>. Em <b>Lista de preços</b> você gera uma imagem com tudo que tem disponível. O lucro <b>nunca</b> aparece nas imagens.'],
   ['Produtos', 'Cadastro dos produtos: nome, unidade, quanto você pagou e por quanto vende. Faça uma vez só, e depois o nome aparece sozinho quando você digita.'],
-  ['Ajustes', 'Nome da loja e WhatsApp (aparecem nas imagens), modo claro ou escuro e cópia de segurança. Para trocar a senha, fale com a Gustavo Soluções.'],
+  ['Ajustes', 'Nome da loja (aparece nas imagens), modo claro ou escuro, troca de senha, cópia de segurança, suporte e <b>Indique e ganhe</b>.'],
   ['Celular e computador', 'Entre com o mesmo usuário e senha nos dois. Tudo que você fizer em um aparece no outro.']
 ];
 function ajuda(){ abrir(cab('Como usar') + '<div class="help">' + AJUDA.map(([t, d]) => `<h4>${t}</h4><p>${d}</p>`).join('') + `</div><button class="btn w" style="margin-top:18px" onclick="fechar();iniciarTour()">Ver o passo a passo</button>`); }
@@ -739,14 +825,14 @@ function mostrarTour(){
 /* ---------- IMAGENS (orçamento, recibo, lista) ---------- */
 function arte({titulo, linha2, linhas, total, rodape}){
   const W = 1080, P = 64, F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', COR = '#c2552b';
-  const hHead = D.cfg.tel ? 230 : 190, hTit = 150, hRow = 112, hTot = total != null ? 150 : 0, hRod = 130;
+  const hHead = TEL_IMG ? 230 : 190, hTit = 150, hRow = 112, hTot = total != null ? 150 : 0, hRod = 130;
   const H = hHead + hTit + Math.max(1, linhas.length) * hRow + hTot + hRod;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const corta = (t, max) => { if (x.measureText(t).width <= max) return t; while (t.length && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
   x.fillStyle = COR; x.fillRect(0, 0, W, hHead);
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `700 60px ${F}`; x.fillText(corta(D.cfg.loja, W - 2 * P), W / 2, D.cfg.tel ? 112 : 118);
-  if (D.cfg.tel) { x.font = `400 36px ${F}`; x.fillText('WhatsApp: ' + D.cfg.tel, W / 2, 172); }
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `700 60px ${F}`; x.fillText(corta(D.cfg.loja, W - 2 * P), W / 2, TEL_IMG ? 112 : 118);
+  if (TEL_IMG) { x.font = `400 36px ${F}`; x.fillText('WhatsApp: ' + TEL_IMG, W / 2, 172); }
   let y = hHead;
   x.textAlign = 'left'; x.fillStyle = '#22211f'; x.font = `700 48px ${F}`; x.fillText(titulo, P, y + 78);
   x.fillStyle = '#6b6a66'; x.font = `400 34px ${F}`; x.fillText(corta(linha2, W - 2 * P), P, y + 126);
@@ -782,22 +868,32 @@ async function compartilharImg(){
   } catch(e) { if (e && e.name === 'AbortError') return; }
   baixarImg(); toast('Imagem salva. Agora é só anexar no WhatsApp');
 }
+function pedirTel(titulo, gerar){
+  abrir(cab(titulo) + `<label>Seu WhatsApp na imagem (opcional)</label><input id="pT" inputmode="tel" placeholder="(33) 99999-9999" value="${esc(TEL_IMG)}" autocomplete="off">
+    <div style="background:var(--blue-bg);color:var(--blue);font-size:12.5px;border-radius:10px;padding:9px 11px;line-height:1.4;margin-top:10px">🔒 Sai só nesta imagem. <b>Não fica salvo</b> no app nem na nuvem.</div>
+    <div class="row2" style="margin-top:12px"><button class="btn" id="pSem">Sem número</button><button class="btn p" id="pOk">🖼️ Gerar imagem</button></div>`);
+  $('pSem').onclick = () => { TEL_IMG = ''; fechar(); gerar(); };
+  $('pOk').onclick = () => { TEL_IMG = $('pT').value.trim().slice(0, 30); fechar(); gerar(); };
+}
 const linhasItens = it => it.map(i => ({esq: `${i.qtd}x ${i.nome}`, sub: `${fmt(i.preco)} cada`, dir: fmt(i.qtd * i.preco)}));
-function imgOrc(id){
+function imgOrc(id){ pedirTel('Imagem do orçamento', () => imgOrc2(id)); }
+function imgOrc2(id){
   const o = id ? D.orcamentos.find(x => x.id === id) : rasc;
   if (!o.itens.length) return toast('Adicione pelo menos uma peça');
   const c = arte({titulo: 'Orçamento', linha2: (o.cliente ? 'Para: ' + o.cliente + '  ·  ' : '') + hojeTxt(), linhas: linhasItens(o.itens), total: fmt(totItens(o.itens)), rodape: `Orçamento válido por ${D.cfg.validade} ${D.cfg.validade == 1 ? 'dia' : 'dias'}`});
   mostrarImg(c, 'orcamento' + (o.cliente ? '-' + norm(o.cliente).replace(/\W+/g, '-') : '') + '.png');
 }
-function imgVenda(id){
+function imgVenda(id){ pedirTel('Imagem do recibo', () => imgVenda2(id)); }
+function imgVenda2(id){
   const v = D.vendas.find(x => x.id === id);
   const c = arte({titulo: 'Recibo de compra', linha2: (v.cliente ? 'Cliente: ' + v.cliente + '  ·  ' : '') + new Date(v.data).toLocaleDateString('pt-BR'), linhas: linhasItens(v.itens), total: fmt(totItens(v.itens)), rodape: 'Obrigado pela preferência!'});
   mostrarImg(c, 'recibo.png');
 }
-function imgLista(){
+function imgLista(){ pedirTel('Imagem da lista de preços', imgLista2); }
+function imgLista2(){
   const l = D.produtos.filter(p => p.qtd > 0).sort((a, b) => a.nome.localeCompare(b.nome));
   if (!l.length) return toast('Nada no estoque ainda');
-  const c = arte({titulo: 'Lista de preços', linha2: 'Produtos disponíveis  ·  ' + hojeTxt(), linhas: l.map(p => ({esq: p.nome, sub: 'por ' + p.un, dir: fmt(p.preco)})), total: null, rodape: D.cfg.tel ? 'Peça pelo WhatsApp: ' + D.cfg.tel : 'Preços sujeitos a alteração'});
+  const c = arte({titulo: 'Lista de preços', linha2: 'Produtos disponíveis  ·  ' + hojeTxt(), linhas: l.map(p => ({esq: p.nome, sub: 'por ' + p.un, dir: fmt(p.preco)})), total: null, rodape: TEL_IMG ? 'Peça pelo WhatsApp: ' + TEL_IMG : 'Preços sujeitos a alteração'});
   mostrarImg(c, 'lista-de-precos.png');
 }
 
@@ -810,8 +906,8 @@ setTimeout(() => { if (!window.FB) $('app').innerHTML = '<div class="carregando"
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const firebaseConfig = {
   apiKey: "AIzaSyDV4fZ-mUTe8uCW4ij7lGiUzQ7ICd7ON3I",
   authDomain: "gustavosolucao-ef785.firebaseapp.com",
@@ -824,7 +920,7 @@ const app = initializeApp(firebaseConfig, 'app-estoque');
 let db;
 try { db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})}); }
 catch(e) { db = initializeFirestore(app, {}); }
-window.FB = {app, auth: getAuth(app), db, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch};
+window.FB = {app, auth: getAuth(app), db, onAuthStateChanged, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, serverTimestamp, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch};
 window.dispatchEvent(new Event('fb-pronto'));
 </script>
 </body>
