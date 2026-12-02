@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#c2552b">
+<meta name="theme-color" content="#f5f4f0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -110,7 +110,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 </style>
 <style>.so-instalar{display:none!important}body.pode-instalar .so-instalar{display:block!important}body.pode-instalar .so-instalar.flex{display:flex!important}</style>
 <style>
-body.largo #app{max-width:1120px;padding-bottom:30px}
+body.largo #app{max-width:none;padding-bottom:30px}
 body.largo nav{display:none}
 body.largo .tour{bottom:20px}
 body.largo .wrap{padding:18px 22px}
@@ -128,6 +128,7 @@ body.largo .wrap{padding:18px 22px}
 .tab tr:hover td{background:var(--bg)}
 .estreito{max-width:780px;margin:0 auto}
 </style>
+<style>.senha{position:relative}.senha input{padding-right:46px}.senha .olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--tx2);width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px}.senha .olho svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
 </head>
 <body>
 <script>
@@ -136,6 +137,12 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido
 window.addEventListener('appinstalled', () => { pedidoInstalar = null; document.body.classList.remove('pode-instalar'); });
 async function instalarApp(){ if (!pedidoInstalar) return; pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; document.body.classList.remove('pode-instalar'); }
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script>
+const OLHO_AB = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OLHO_FE = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function campoSenha(id, extra){ return `<div class="senha"><input id="${id}" type="password" ${extra || ''}><button type="button" class="olho" aria-label="Mostrar senha" onclick="verSenha('${id}', this)">${OLHO_AB}</button></div>`; }
+function verSenha(id, b){ const i = document.getElementById(id); const ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.innerHTML = ver ? OLHO_FE : OLHO_AB; b.setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha'); i.focus(); }
 </script>
 <div id="app"><div class="carregando">Carregando…</div></div>
 <div id="modal"></div>
@@ -173,7 +180,7 @@ const mesmoDia = (a, b) => new Date(a).toDateString() === new Date(b).toDateStri
 function dataTxt(t){ const d = new Date(t), h = d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); if (mesmoDia(t, Date.now())) return 'Hoje, ' + h; if (mesmoDia(t, Date.now() - DIA)) return 'Ontem, ' + h; return d.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + ', ' + h; }
 const hojeTxt = () => new Date().toLocaleDateString('pt-BR');
 const tema = () => { try { return localStorage.getItem('gs_tema') || 'claro'; } catch(e) { return 'claro'; } };
-function aplicarTema(){ const t = tema(); document.documentElement.dataset.theme = t === 'escuro' ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = t === 'escuro' ? '#151514' : '#c2552b'; }
+function aplicarTema(){ const t = tema(); document.documentElement.dataset.theme = t === 'escuro' ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = t === 'escuro' ? '#151514' : '#f5f4f0'; document.documentElement.style.colorScheme = t === 'escuro' ? 'dark' : 'light'; }
 aplicarTema();
 
 /* ---------- Firebase: gravar ---------- */
@@ -225,7 +232,7 @@ function telaLogin(){
     <p class="sb" style="text-align:center;margin:0 0 16px">Entre com o usuário e a senha que você recebeu.</p>
     ${msgLogin ? `<div class="msg">${msgLogin}</div>` : ''}
     <label>Usuário</label><input id="lU" autocapitalize="none" autocorrect="off" autocomplete="username" placeholder="Seu usuário">
-    <label>Senha</label><input id="lS" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <label>Senha</label>${campoSenha('lS', 'autocomplete="current-password" placeholder="Sua senha"')}
     <button class="btn p w" id="lB" style="margin-top:16px">Entrar</button>
     <button class="btn w so-instalar" style="margin-top:10px" onclick="instalarApp()">📲 Instalar o app no aparelho</button>
     <p class="sb" style="text-align:center;margin:16px 0 0">Esqueceu a senha? <a style="color:var(--pri)" href="https://wa.me/${WHATS}">Fale com a ${MARCA}</a></p>
@@ -657,14 +664,14 @@ function telaAjustes(){
   <div class="secao">Cópia de segurança</div><div class="card pad"><p class="sb" style="margin:0 0 10px;line-height:1.45">Seus dados já ficam guardados na nuvem. Se quiser, salve também uma cópia no aparelho.</p>
     <div class="row2"><button class="btn" onclick="backup()">💾 Salvar cópia</button><button class="btn" onclick="$('fRest').click()">📂 Restaurar</button></div><input type="file" id="fRest" accept=".json,application/json" style="display:none" onchange="restaurar(this)"></div>
   <div class="secao">Ajuda</div><div class="card"><div class="item so-instalar flex" onclick="instalarApp()" style="cursor:pointer"><div class="info nm">📲 Instalar o app no aparelho</div><span class="sb">›</span></div><div class="item" onclick="iniciarTour()" style="cursor:pointer"><div class="info nm">Ver o passo a passo de novo</div><span class="sb">›</span></div><div class="item" onclick="ajuda()" style="cursor:pointer"><div class="info nm">Para que serve cada aba</div><span class="sb">›</span></div></div>
-  <div class="secao">Conta</div><div class="card"><div class="item" onclick="trocarSenha()" style="cursor:pointer"><div class="info nm">Trocar minha senha</div><span class="sb">›</span></div><div class="item" onclick="confirmar('Sair do app?','Para entrar de novo, vai precisar do usuário e da senha.','Sair',sair)" style="cursor:pointer"><div class="info nm">Sair</div><span class="sb">›</span></div></div>
+  <div class="secao">Conta</div><div class="card"><div class="item"><div class="info"><div class="nm">Esqueceu ou quer trocar a senha?</div><div class="sb">Fale com a ${MARCA} pelo WhatsApp.</div></div><a class="btn s" style="text-decoration:none" href="https://wa.me/${WHATS}">Falar</a></div><div class="item" onclick="confirmar('Sair do app?','Para entrar de novo, vai precisar do usuário e da senha.','Sair',sair)" style="cursor:pointer"><div class="info nm">Sair</div><span class="sb">›</span></div></div>
   <div class="secao">Dados</div><div class="card pad"><p class="sb" style="margin:0 0 10px;line-height:1.45">O app veio com produtos de exemplo. Quando for usar de verdade, apague tudo e comece do zero.</p><button class="btn d w" onclick="zerar()">Apagar todos os produtos e vendas</button></div>
   <div class="rodape">${st.liberado ? '' : 'Versão de teste · '}Feito por <a href="https://wa.me/${WHATS}">${MARCA}</a></div>`;
 }
 function salvarLoja(){ D.cfg.loja = $('aL').value.trim() || 'Minha Loja'; D.cfg.tel = $('aT').value.trim(); D.cfg.validade = Math.max(1, inteiro($('aV').value) || 7); putCfg(); render(); toast('Salvo'); }
 function mudarTema(t){ try { localStorage.setItem('gs_tema', t); } catch(e) {} render(); }
 function trocarSenha(){
-  abrir(cab('Trocar minha senha') + `<label>Senha nova (mínimo 6 letras ou números)</label><input id="tS1" type="password" autocomplete="new-password"><label>Repita a senha nova</label><input id="tS2" type="password" autocomplete="new-password"><button class="btn p w" style="margin-top:16px" id="tOk">Trocar senha</button>`);
+  abrir(cab('Trocar minha senha') + `<label>Senha nova (mínimo 6 letras ou números)</label>${campoSenha('tS1', 'autocomplete="new-password"')}<label>Repita a senha nova</label>${campoSenha('tS2', 'autocomplete="new-password"')}<button class="btn p w" style="margin-top:16px" id="tOk">Trocar senha</button>`);
   $('tOk').onclick = async () => {
     const a = $('tS1').value, b = $('tS2').value;
     if (a.length < 6) return toast('A senha precisa ter pelo menos 6 caracteres');
@@ -709,7 +716,7 @@ const AJUDA = [
   ['Vendas', 'Tudo que você vendeu, com o total e o lucro. Escolha o período (hoje, 7 dias, mês). Em cada venda dá para gerar um <b>recibo</b> em imagem ou <b>cancelar</b> (as peças voltam para o estoque).'],
   ['Orçamento', 'Monte o orçamento buscando as peças. Depois toque em <b>Gerar imagem</b> e mande no WhatsApp. Se o cliente aprovar, toque em <b>Virou venda</b>. Em <b>Lista de preços</b> você gera uma imagem com tudo que tem disponível. O lucro <b>nunca</b> aparece nas imagens.'],
   ['Produtos', 'Cadastro dos produtos: nome, unidade, quanto você pagou e por quanto vende. Faça uma vez só, e depois o nome aparece sozinho quando você digita.'],
-  ['Ajustes', 'Nome da loja e WhatsApp (aparecem nas imagens), modo claro ou escuro, trocar senha e cópia de segurança.'],
+  ['Ajustes', 'Nome da loja e WhatsApp (aparecem nas imagens), modo claro ou escuro e cópia de segurança. Para trocar a senha, fale com a Gustavo Soluções.'],
   ['Celular e computador', 'Entre com o mesmo usuário e senha nos dois. Tudo que você fizer em um aparece no outro.']
 ];
 function ajuda(){ abrir(cab('Como usar') + '<div class="help">' + AJUDA.map(([t, d]) => `<h4>${t}</h4><p>${d}</p>`).join('') + `</div><button class="btn w" style="margin-top:18px" onclick="fechar();iniciarTour()">Ver o passo a passo</button>`); }
@@ -719,7 +726,7 @@ const TOUR = [
   ['vendas', 'Vendas', 'Tudo que você vendeu, com total e lucro. Dá para gerar recibo para o cliente.'],
   ['orcamento', 'Orçamento', 'Monte orçamentos e a lista de preços e mande como imagem. O lucro só você vê.'],
   ['produtos', 'Produtos', 'Cadastre o nome e o preço uma vez só. Depois é só digitar 2 letras.'],
-  ['ajustes', 'Ajustes', 'Nome da loja, modo escuro e senha. Quando quiser rever, toque no <b>?</b> lá em cima.']
+  ['ajustes', 'Ajustes', 'Nome da loja e modo escuro. Quando quiser rever, toque no <b>?</b> lá em cima.']
 ];
 function iniciarTour(){ fechar(); tourPasso = 0; mostrarTour(); }
 function mostrarTour(){
